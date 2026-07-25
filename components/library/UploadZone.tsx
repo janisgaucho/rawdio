@@ -45,7 +45,7 @@ export default function UploadZone({ onFileSelect }: { onFileSelect?: (file: Fil
       onDrop={handleDrop}
       onClick={() => !isUploading && fileInputRef.current?.click()}
       className={`
-        w-full h-32 border-2 border-dashed rounded-xl flex flex-col items-center justify-center transition-all mb-8
+        w-full h-32 border-2 border-dashed rounded-xl flex flex-col items-center justify-center transition-all mb-8 mt-6
         ${isDragging ? "border-white bg-[#1a1a1a]" : "border-[#262626] hover:border-gray-500 hover:bg-[#0f0f0f]"}
         ${isUploading ? "cursor-wait opacity-50" : "cursor-pointer"}
       `}
@@ -68,7 +68,7 @@ export default function UploadZone({ onFileSelect }: { onFileSelect?: (file: Fil
         <>
           <UploadCloud size={32} className={isDragging ? "text-white" : "text-gray-500"} />
           <p className="mt-2 text-sm text-gray-400 font-medium">
-            {isDragging ? "Lâche le fichier !" : "Glisse un MP3 pour le stocker en ligne"}
+            {isDragging ? "Lâche le fichier !" : "Déposer un fichier audio pour l'enregistrer"}
           </p>
         </>
       )}

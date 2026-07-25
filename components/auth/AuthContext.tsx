@@ -35,6 +35,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setLoading(false);
+      // Gère le cookie d'accès admin
+      if (currentUser && currentUser.email === "botellajvnis@gmail.com") {
+        document.cookie = "rawdio_admin_access=granted; path=/; max-age=86400";
+      } else {
+        // Détruit le cookie si l'utilisateur n'est pas l'admin ou est déconnecté
+        document.cookie = "rawdio_admin_access=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+      }
     });
     return () => unsubscribe();
   }, []);

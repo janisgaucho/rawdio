@@ -2,18 +2,17 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { Home, Library, Mic2, KeyboardMusic, Sliders, Users, UploadCloud } from "lucide-react";
+import { usePathname } from 'next/navigation';
+import { Home, Library, Users, UploadCloud, Link2 } from 'lucide-react';
 import { useAudio } from "@/components/audio/AudioContext";
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const { sharedPlaylist } = useAudio();
 
   // Fonction pour déterminer les classes CSS du lien
   const getLinkClass = (path: string) => {
     const isActive = pathname === path;
-    const baseClass = "flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-all font-medium text-sm";
+    const baseClass = "flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer transition-all font-medium text-sm";
     
     if (isActive) {
       // Style actif : Fond clair, texte blanc, bordure visible
@@ -25,7 +24,7 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="w-70 bg-[#050505] border-r border-[#222] flex flex-col z-20 shrink-0">
+    <aside className="w-full md:w-70 bg-[#050505] border-r border-[#222] flex flex-col z-20 shrink-0 hidden md:flex h-full pb-24">
       
       {/* LOGO */}
       <div className="h-32 flex items-center justify-center border-b border-transparent">
@@ -45,43 +44,44 @@ export default function Sidebar() {
       <nav className="p-4 flex-1 overflow-y-auto">
         
         <div className="space-y-2">
-            <Link href="/" className={getLinkClass("/")}>
+          <Link href="/" className={getLinkClass("/")}>
+            <div className="flex items-center gap-3">
                 <Home size={20} />
                 <span>Accueil</span>
-            </Link>
-            <Link href="/upload" className={getLinkClass("/upload")}>
+            </div>
+          </Link>
+          <Link href="/upload" className={getLinkClass("/upload")}>
+            <div className="flex items-center gap-3">
                 <UploadCloud size={20} />
                 <span>Uploader un son</span>
-            </Link>
-            <Link href="/shared" className={getLinkClass("/shared")}>
+            </div>
+          </Link>
+          <Link href="/shared" className={getLinkClass("/shared")}>
+            <div className="flex items-center gap-3">
                 <Users size={20} />
                 <span>Partagés avec vous</span>
-            </Link>
-            <Link href="/library" className={getLinkClass("/library")}>
+            </div>
+          </Link>
+          <Link href="/library" className={getLinkClass("/library")}>
+            <div className="flex items-center gap-3">
                 <Library size={20} />
                 <span>Bibliothèque</span>
-            </Link>
-            <div className="ml-6 border-l border-white/10 pl-2 space-y-1">
-                <Link href="/artists" className={getLinkClass("/artists")}>
-                    <Mic2 size={18} />
-                    <span>Artistes</span>
-                </Link>
-                <Link href="/beatmakers" className={getLinkClass("/beatmakers")}>
-                    <KeyboardMusic size={18} />
-                    <span>Beatmakers</span>
-                </Link>
-                <Link href="/engineers" className={getLinkClass("/engineers")}>
-                    <Sliders size={18} />
-                    <span>Ingénieur son</span>
-                </Link>
             </div>
+          </Link>
+          <Link href="/fanlink" className={getLinkClass('/fanlink')}>
+            <div className="flex items-center gap-3">
+              <Link2 size={20} />
+              <span>Fan Link</span>
+            </div>
+            <span className="text-xs bg-green-500/20 text-green-400 border border-green-500/30 font-bold px-2 py-0.5 rounded-full">Nouveau</span>
+          </Link>
         </div>
       </nav>
 
       {/* VERSION */}
-      <div className="p-6 text-xs text-zinc-700 font-mono text-center">
-        v1.0.08 | <Link href="/legal" className="hover:text-zinc-300 transition-colors">Mentions légales</Link>
-      </div>
+      <div className="text-xs text-zinc-700 font-mono text-center mt-auto">
+        v1.1.1 | <Link href="/legal" className="hover:text-zinc-300 transition-colors">Mentions légales</Link>
+      </div> 
     </aside>
   );
 }

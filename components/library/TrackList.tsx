@@ -38,41 +38,24 @@ export default function TrackList({ tracks, sortBy, sortOrder, onSort }: TrackLi
       {/* En-tête */}
       <div className="grid grid-cols-12 gap-4 px-4 py-2 border-b border-[#262626] text-xs font-medium text-gray-500">
         <div 
-          className={`col-span-5 flex items-center ${onSort ? 'cursor-pointer hover:text-white' : ''}`}
+          className={`col-span-6 flex items-center ${onSort ? 'cursor-pointer hover:text-white' : ''}`}
           onClick={() => onSort && onSort('title')}
         >
           Titre {renderSortArrow('title')}
         </div>
-        
-        <div className="col-span-2 text-center flex justify-center gap-1">
-            <span 
-              onClick={() => onSort && onSort('bpm')} 
-              className={`${onSort ? 'cursor-pointer hover:text-white' : ''} flex items-center`}
-            >
-              BPM {renderSortArrow('bpm')}
-            </span>
-            <span>/</span>
-            <span 
-              onClick={() => onSort && onSort('key')} 
-              className={`${onSort ? 'cursor-pointer hover:text-white' : ''} flex items-center`}
-            >
-              Key {renderSortArrow('key')}
-            </span>
-        </div>
 
         <div 
-          className={`col-span-2 text-right flex justify-end items-center ${onSort ? 'cursor-pointer hover:text-white' : ''}`} 
+          className={`col-span-2 text-right flex justify-end items-center ${onSort ? 'cursor-pointer hover:text-white' : ''}`}
           onClick={() => onSort && onSort('duration')}
         >
           Durée {renderSortArrow('duration')}
         </div>
         <div 
-          className={`col-span-2 text-right flex justify-end items-center ${onSort ? 'cursor-pointer hover:text-white' : ''}`} 
+          className={`col-span-3 text-right flex justify-end items-center ${onSort ? 'cursor-pointer hover:text-white' : ''}`}
           onClick={() => onSort && onSort('date')}
         >
           Ajouté {renderSortArrow('date')}
         </div>
-        <div className="col-span-1"></div>
       </div>
 
       <div className="mt-2">
@@ -83,7 +66,7 @@ export default function TrackList({ tracks, sortBy, sortOrder, onSort }: TrackLi
             className="group grid grid-cols-12 gap-4 px-4 py-3 items-center hover:bg-[#1a1a1a] rounded-lg transition-colors cursor-pointer border border-transparent hover:border-[#262626]"
           >
             {/* Titre */}
-            <div className="col-span-5 flex items-center gap-4">
+            <div className="col-span-6 flex items-center gap-4 overflow-hidden">
               <div 
                 onClick={(e) => { e.stopPropagation(); playTrack(track); }}
                 className="relative w-8 h-8 flex items-center justify-center bg-[#1a1a1a] rounded overflow-hidden group-hover:bg-white group-hover:text-black transition-colors text-gray-400 hover:scale-110"
@@ -106,22 +89,17 @@ export default function TrackList({ tracks, sortBy, sortOrder, onSort }: TrackLi
                 <Play size={16} fill="black" className="hidden group-hover:block ml-0.5 z-10" />
               </div>
               <div className="overflow-hidden">
-                <div className="text-sm font-medium text-white group-hover:text-white truncate">
+                <div className="text-sm font-medium text-white truncate">
                   {track.title}
                 </div>
-                <div className="text-xs text-gray-500">{track.artist}</div>
+                <div className="text-xs text-gray-500 truncate">{track.artist}</div>
               </div>
             </div>
             
-            {/* Infos : Affichage brut sans modification */}
-            <div className="col-span-2 text-center text-xs text-gray-500 font-mono">
-                {track.bpm} | {track.key}
-            </div>
-
             <div className="col-span-2 text-right text-xs text-gray-500 font-mono">
                 {track.duration}
             </div>
-             <div className="col-span-2 text-right text-xs text-gray-500">
+             <div className="col-span-3 text-right text-xs text-gray-500 truncate">
                 {track.date}
             </div>
 
@@ -133,7 +111,7 @@ export default function TrackList({ tracks, sortBy, sortOrder, onSort }: TrackLi
                         e.stopPropagation();
                         setMenuOpenId(menuOpenId === track.id ? null : track.id);
                     }}
-                    className="p-2 text-gray-500 hover:text-white hover:bg-white/10 rounded-full transition opacity-0 group-hover:opacity-100"
+                    className="p-2 text-gray-500 hover:text-white hover:bg-white/10 rounded-full transition opacity-100 md:opacity-0 md:group-hover:opacity-100"
                 >
                     <MoreVertical size={18} />
                 </button>

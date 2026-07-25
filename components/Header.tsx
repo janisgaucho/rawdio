@@ -4,11 +4,12 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from "@/components/auth/AuthContext";
-import { MoreVertical, User, CreditCard, LogOut, HardDrive, Home, UploadCloud, Users, Library, MicVocal, KeyboardMusic, SlidersVertical, Bug, SquarePen } from 'lucide-react';
+import { Home, UploadCloud, Users, Library, MicVocal, KeyboardMusic, SlidersVertical, Bug, SquarePen, Link2, HardDrive, User, CreditCard, MoreVertical, LogOut } from 'lucide-react';
 
 const pageTitles: { [key: string]: { title: string; icon: React.ReactNode } } = {
     '/': { title: 'Accueil', icon: <Home size={28} /> },
     '/upload': { title: 'Uploader un son', icon: <UploadCloud size={28} /> },
+    '/fanlink': { title: 'Fan Link', icon: <Link2 size={28} /> },
     '/shared': { title: 'Partagés avec vous', icon: <Users size={28} /> },
     '/library': { title: 'Bibliothèque', icon: <Library size={28} /> },
     '/artists': { title: 'Artistes', icon: <MicVocal size={28} /> },
@@ -30,15 +31,15 @@ export default function Header() {
     if (!user) return null;
 
     return (
-        <header className="sticky top-0 z-30 bg-black/90 backdrop-blur-xl border-b border-white/5 shrink-0">
-            <div className="px-8 pb-4 pt-8 flex items-center justify-between">
-                <div className="flex items-stretch gap-4">
+        <header className="hidden md:block sticky top-0 z-30 bg-[#050505] backdrop-blur-xl border-b border-[#222]">
+            <div className="flex px-8 pb-8 pt-8 items-center justify-between">
+                <div className="hidden md:flex items-stretch gap-4">
                     <h1 className="text-3xl font-black text-white flex items-center gap-3">
                         {currentPage.icon} {currentPage.title}
                     </h1>
                 </div>
                 
-                <div className="relative flex items-center gap-4">
+                <div className="relative hidden md:flex items-center gap-4">
                     <Link href="/contact?type=bug" className="self-stretch group flex items-center justify-center gap-2 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-3 text-xs font-medium text-yellow-300 transition-colors hover:bg-yellow-500/20 hover:border-yellow-500/50">
                         <Bug size={14} />
                         <span>Signaler un bug</span>

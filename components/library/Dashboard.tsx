@@ -10,7 +10,7 @@ export default function Dashboard() {
   const favorites = playlist.filter((track: any) => track.isFavorite);
 
   return (
-    <div className="max-w-5xl mx-auto mt-8">
+    <div className="max-w-7xl mx-auto px-4 pb-6 pt-0 md:px-8 md:pb-8 md:pt-4">
       <UploadZone />
 
       {favorites.length > 0 && (

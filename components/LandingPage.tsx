@@ -6,31 +6,14 @@ import AnimatedSection from './AnimatedSection';
 
 interface LandingPageProps {
   onAuthClick?: () => void; // Optionnel : fonction pour ouvrir ta modal de connexion si existante
+  children?: React.ReactNode;
 }
 
-export default function LandingPage({ onAuthClick }: LandingPageProps) {
-  return (
-    <div className="min-h-screen bg-[#0a0a0c] text-zinc-100 font-sans selection:bg-zinc-800 selection:text-white overflow-x-hidden">
-      
-      {/* Barre de navigation */}
-      <header className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center border-b border-zinc-900 shrink-0">
-        <div className="shrink-0">
-          <Image
-            src="/logo.png"
-            alt="Rawdio Logo"
-            width={200}
-            height={80}
-            className="h-12 md:h-16 w-auto object-contain"
-          />
-        </div>
-        <button 
-          onClick={onAuthClick}
-          className="px-5 py-2.5 text-sm font-semibold bg-white text-black rounded-lg transition-colors hover:bg-zinc-200"
-        >
-          Se connecter
-        </button>
-      </header>
-
+export default function LandingPage({ onAuthClick, children }: LandingPageProps) {
+  // Si un enfant est passé (ex: la page /legal), on l'affiche.
+  // Sinon, on affiche le contenu normal de la landing page.
+  const content = children ? <div className="py-16">{children}</div> : (
+    <>
       {/* Section principale / Hero */}
       <main className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col items-center justify-center text-center max-w-3xl mx-auto w-full min-h-[calc(100vh-100px)]">
@@ -124,88 +107,32 @@ export default function LandingPage({ onAuthClick }: LandingPageProps) {
 
         </AnimatedSection>
       </main>
+    </>
+  );
 
-      {/* Titre de transition */}
-        <AnimatedSection className="mt-32 mb-16 flex flex-col items-center text-center max-w-3xl mx-auto px-6">
-          <h2 className="text-3xl md:text-5xl font-bold text-white mb-6 tracking-tight">
-            Ne partagez plus vos maquettes. <br className="hidden md:block"/>
-            <span className="text-zinc-500">Collaborez dessus.</span>
-          </h2>
-          <p className="text-zinc-400 text-lg leading-relaxed">
-            Découvrez un espace de travail pensé pour accélérer vos validations et fluidifier les échanges entre le studio, les artistes et le label.
-          </p>
-        </AnimatedSection>
+  return (
+    <div className="min-h-screen bg-[#0a0a0c] text-zinc-100 font-sans selection:bg-zinc-800 selection:text-white overflow-x-hidden">
+      
+      {/* Barre de navigation */}
+      <header className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center border-b border-zinc-900 shrink-0">
+        <div className="shrink-0">
+          <Image
+            src="/logo.png"
+            alt="Rawdio Logo"
+            width={200}
+            height={80}
+            className="h-12 md:h-16 w-auto object-contain"
+          />
+        </div>
+        <button 
+          onClick={onAuthClick}
+          className="px-5 py-2.5 text-sm font-semibold bg-white text-black rounded-lg transition-colors hover:bg-zinc-200"
+        >
+          Se connecter
+        </button>
+      </header>
 
-      {/* Section Showcase */}
-      <div className="max-w-5xl mx-auto px-6 py-16 md:py-24 space-y-24">
-        {/* Bloc 1: Lecteur & Commentaires */}
-        <AnimatedSection className="grid md:grid-cols-2 gap-12 items-center">
-          <div className="text-center md:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-zinc-400 mb-4">
-              <MessageSquare className="w-3 h-3 text-blue-400" />
-              Collaboration
-            </div>
-            <h2 className="text-3xl font-bold text-white mb-4">Feedback précis et horodaté</h2>
-            <p className="text-zinc-400 leading-relaxed">
-              Visualisez chaque détail de votre piste avec notre lecteur d'onde minimaliste. Laissez des commentaires horodatés pour un feedback ciblé et efficace, directement sur la timeline.
-            </p>
-          </div>
-          <div className="bg-zinc-900/50 border border-zinc-800 backdrop-blur-md rounded-2xl aspect-video overflow-hidden shadow-lg">
-            <Image
-              src="/showcase/versions.png"
-              alt="Capture d'écran du lecteur audio de Rawdio"
-              width={1280}
-              height={720}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </AnimatedSection>
-
-        {/* Bloc 2: Versioning */}
-        <AnimatedSection className="grid md:grid-cols-2 gap-12 items-center" delay={150}>
-          <div className="bg-zinc-900/50 border border-zinc-800 backdrop-blur-md rounded-2xl aspect-video overflow-hidden shadow-lg md:order-first order-last">
-            <Image
-              src="/showcase/lecteur.png"
-              alt="Capture d'écran du système de gestion de versions de Rawdio"
-              width={1280}
-              height={720}
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div className="text-center md:text-left md:order-last order-first">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-zinc-400 mb-4">
-              <AudioLines className="w-3 h-3 text-purple-400" />
-              Qualité du son
-            </div>
-            <h2 className="text-3xl font-bold text-white mb-4">Lecteur haute fidélité</h2>
-            <p className="text-zinc-400 leading-relaxed">
-              Écoutez vos productions dans leur définition originale. Le lecteur Rawdio est conçu pour restituer chaque détail de votre mix.
-            </p>
-          </div>
-        </AnimatedSection>
-
-        <AnimatedSection className="grid md:grid-cols-2 gap-12 items-center">
-          <div className="text-center md:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-zinc-400 mb-4">
-              <LibraryBig className="w-3 h-3 text-blue-400" />
-              Hub musical
-            </div>
-            <h2 className="text-3xl font-bold text-white mb-4">Votre centre de contrôle</h2>
-            <p className="text-zinc-400 leading-relaxed">
-              Un menu intuitif pour naviguer entre vos productions et les espaces de collaboration.
-            </p>
-          </div>
-          <div className="bg-zinc-900/50 border border-zinc-800 backdrop-blur-md rounded-2xl aspect-video overflow-hidden shadow-lg">
-            <Image
-              src="/showcase/menu.png"
-              alt="Capture d'écran du lecteur audio de Rawdio"
-              width={1280}
-              height={720}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </AnimatedSection>
-      </div>
+      {content}
 
       <Footer />
     </div>

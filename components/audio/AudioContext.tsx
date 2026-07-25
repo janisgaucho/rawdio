@@ -9,7 +9,7 @@ import MetadataModal from "./MetadataModal";
 // Import du contexte d'auth
 import { useAuth } from "@/components/auth/AuthContext";
 // Import des Server Actions R2
-import { getUploadUrl, deleteFile } from "../../app/actions/storage";
+import { getUploadUrl, deleteFile } from "../../app/(main)/actions/storage";
 import { analyzeAudioFile, detectBpmFromFile, formatDuration } from "@/lib/audioAnalysis";
 import { getPlanLimit } from "@/lib/plans";
 
