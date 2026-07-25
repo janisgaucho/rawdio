@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState, createContext, useContext } from "react";
 import { X, Mail, Lock, User as UserIcon, LogIn, ArrowRight } from "lucide-react";
 import { useAuth } from "./AuthContext";
 
@@ -9,7 +9,7 @@ interface AuthModalProps {
   onClose: () => void;
 }
 
-export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
+function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const { signIn, signUp, signInWithGoogle } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
@@ -122,4 +122,31 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
       </div>
     </div>
   );
+}
+
+// --- Logique de contrôle de la modale ---
+
+interface AuthModalContextType {
+  openModal: () => void;
+}
+
+const AuthModalContext = createContext<AuthModalContextType | undefined>(undefined);
+
+export function AuthModalProvider({ children }: { children: React.ReactNode }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <AuthModalContext.Provider value={{ openModal: () => setIsOpen(true) }}>
+      {children}
+      <AuthModal isOpen={isOpen} onClose={() => setIsOpen(false)} />
+    </AuthModalContext.Provider>
+  );
+}
+
+export function useAuthModal() {
+  const context = useContext(AuthModalContext);
+  if (!context) {
+    throw new Error("useAuthModal doit être utilisé dans un AuthModalProvider");
+  }
+  return context;
 }

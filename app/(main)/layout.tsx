@@ -1,19 +1,18 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
+import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthContext";
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import AudioPlayer from "@/components/audio/Player";
-import LandingPage from "@/components/LandingPage"; 
 import { Menu, Home, UploadCloud, Users, Library, Link2, User, CreditCard, HardDrive, LogOut, MoreVertical, Bug, MicVocal, KeyboardMusic, SlidersVertical, SquarePen, PanelLeftClose } from 'lucide-react';
 import { Sheet, SheetContent, SheetTitle, SheetClose } from "@/components/ui/sheet";
 import Image from "next/image";
 import Link from "next/link";
 
 const pageTitles: { [key: string]: { title: string; icon: React.ReactNode } } = {
-    '/': { title: 'Accueil', icon: <Home size={28} /> },
+    '/dashboard': { title: 'Accueil', icon: <Home size={28} /> },
     '/upload': { title: 'Uploader un son', icon: <UploadCloud size={28} /> },
     '/fanlink': { title: 'Fan Link', icon: <Link2 size={28} /> },
     '/shared': { title: 'Partagés avec vous', icon: <Users size={28} /> },
@@ -25,10 +24,9 @@ const pageTitles: { [key: string]: { title: string; icon: React.ReactNode } } = 
     '/account': { title: 'Mon Compte', icon: <User size={28} /> },
     '/subscription': { title: 'Abonnement', icon: <CreditCard size={28} /> },
     '/contact': { title: 'Contact', icon: <SquarePen size={28} /> },
-    '/legal': { title: 'Mentions Légales', icon: <SquarePen size={28} /> },
 };
 
-export default function AppLayout({
+export default function MainAppLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -40,11 +38,11 @@ export default function AppLayout({
 
   const currentPage = pageTitles[pathname] || { title: 'Rawdio', icon: null };
 
-  // --- VÉRIFICATION DE CONNEXION ---
-  // Si l'utilisateur n'est pas connecté, on stoppe l'affichage du Dashboard 
-  // et on renvoie la Landing Page à la place.
+  // Ce layout est pour la partie connectée, donc `user` est supposé exister.
+  // La protection des routes se fera via un middleware.
   if (!user) {
-    return <Suspense><LandingPage>{children}</LandingPage></Suspense>;
+    // Affiche un loader ou rien en attendant la redirection
+    return <div className="h-screen w-screen bg-black flex items-center justify-center text-white">Chargement...</div>;
   }
 
   // Fonction pour déterminer les classes CSS du lien
@@ -66,22 +64,19 @@ export default function AppLayout({
         </div>
       </div>
       <nav className="p-4 flex-1 overflow-y-auto flex flex-col gap-4">
-        <Link href="/" className={getLinkClass("/")} onClick={() => setIsMobileMenuOpen(false)}><div className="flex items-center gap-3"><Home size={20} /><span>Accueil</span></div></Link>
+        <Link href="/dashboard" className={getLinkClass("/dashboard")} onClick={() => setIsMobileMenuOpen(false)}><div className="flex items-center gap-3"><Home size={20} /><span>Accueil</span></div></Link>
         <Link href="/upload" className={getLinkClass("/upload")} onClick={() => setIsMobileMenuOpen(false)}><div className="flex items-center gap-3"><UploadCloud size={20} /><span>Uploader un son</span></div></Link>
         <Link href="/shared" className={getLinkClass("/shared")} onClick={() => setIsMobileMenuOpen(false)}><div className="flex items-center gap-3"><Users size={20} /><span>Partagés avec vous</span></div></Link>
         <Link href="/library" className={getLinkClass("/library")} onClick={() => setIsMobileMenuOpen(false)}><div className="flex items-center gap-3"><Library size={20} /><span>Bibliothèque</span></div></Link>
         <Link href="/fanlink" className={getLinkClass('/fanlink')} onClick={() => setIsMobileMenuOpen(false)}><div className="flex items-center gap-3"><Link2 size={20} /><span>Fan Link</span></div><span className="text-xs bg-green-500/20 text-green-400 border border-green-500/30 font-bold px-2 py-0.5 rounded-full">Nouveau</span></Link>
       </nav>
 
-      {/* Bouton Signaler un bug (Mobile) */}
       <div className="p-4">
         <Link href="/contact?type=bug" className="w-full group flex items-center justify-center gap-2 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-3 py-3 text-xs font-medium text-yellow-300 transition-colors hover:bg-yellow-500/20 hover:border-yellow-500/50">
           <Bug size={14} /><span>Signaler un bug</span></Link>
       </div>
       
-      {/* --- BLOC UTILISATEUR (MOBILE) --- */}
       <div className="relative p-4 border-t border-[#222]">
-        {/* Menu déroulant */}
         {isUserMenuOpen && (
           <>
             <div className="fixed inset-0 z-40" onClick={() => setIsUserMenuOpen(false)}></div>
@@ -103,7 +98,6 @@ export default function AppLayout({
           </>
         )}
 
-        {/* Bouton de profil */}
         <button onClick={() => setIsUserMenuOpen(!isUserMenuOpen)} className="flex items-center justify-between w-full p-2 rounded-xl hover:bg-white/5 transition-colors cursor-pointer">
           <div className="text-left">
             <div className="text-sm font-bold text-white">{user.displayName}</div>
@@ -122,7 +116,6 @@ export default function AppLayout({
 
   return (
     <div className="h-screen w-screen overflow-hidden flex flex-col">
-      {/* Header Mobile */}
       <header className="md:hidden flex items-center justify-between p-4 bg-black border-b border-[#222] fixed top-0 left-0 right-0 z-40">
         <div className="flex items-end gap-1.5 overflow-hidden">
           <div className="relative w-16 h-10 shrink-0">
@@ -141,7 +134,6 @@ export default function AppLayout({
         </button>
       </header>
 
-      {/* Sidebar Mobile (Off-canvas) */}
       <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
         <SheetContent showCloseButton={false} side="left" className="w-72 p-0 bg-black/80 backdrop-blur-xl border-r border-zinc-800 text-white flex flex-col">
           <SheetClose className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">

@@ -3,9 +3,9 @@ import { Inter, Geist } from "next/font/google";
 import "./globals.css";
 import { AudioProvider } from "@/components/audio/AudioContext";
 import { AuthProvider } from "@/components/auth/AuthContext";
-import AppLayout from "@/components/library/AppLayout";
+import { AuthModalProvider } from "@/components/auth/AuthModal";
 import { cn } from "@/lib/utils";
-import React from "react";
+import React, { Suspense } from "react";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 const inter = Inter({ subsets: ["latin"] });
@@ -25,7 +25,12 @@ export default function RootLayout({
       <body className={`${inter.className} bg-[#0a0a0c] text-zinc-400`} suppressHydrationWarning>
         <AuthProvider>
           <AudioProvider>
-            <AppLayout>{children}</AppLayout>
+            <AuthModalProvider>
+              {/* 
+                Next.js insérera ici le layout de (public) ou (main) en fonction de l'URL.
+              */}
+              {children}
+            </AuthModalProvider>
           </AudioProvider>
         </AuthProvider>
       </body>

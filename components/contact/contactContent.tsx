@@ -5,8 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Send, Bug, MessageSquare, Paperclip, Loader2, CheckCircle, ChevronDown } from 'lucide-react';
 import { sendContactEmail } from '@/app/(main)/actions/sendEmail';
 
-
-export default function ContactPage() {
+export default function ContactContent() {
   const searchParams = useSearchParams();
   const [formType, setFormType] = useState<'general' | 'bug'>('general');
   const [isPending, setIsPending] = useState(false);
@@ -124,40 +123,33 @@ export default function ContactPage() {
           {/* Champs spécifiques : CONTACT GÉNÉRAL */}
           {formType === 'general' && (
             <div className="flex flex-col gap-2">
-  <label htmlFor="subject" className="text-sm font-medium text-zinc-300">
-    Sujet de votre message
-  </label>
-  
-  {/* Wrapper relatif indispensable pour l'icône */}
-  <div className="relative">
-    <select 
-      name="subject" 
-      id="subject" 
-      required
-      defaultValue="" // Force la sélection de l'option vide par défaut
-      className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-white appearance-none pr-10 focus:outline-none focus:ring-2 focus:ring-zinc-700 transition-all"
-    >
-      {/* L'option par défaut, désactivée */}
-      <option value="" disabled className="text-zinc-500">
-        Veuillez choisir un motif de contact
-      </option>
-      
-      {/* Tes autres options... */}
-      <option value="partenariat">Proposition de partenariat / Label</option>
-      <option value="support">Support technique</option>
-      <option value="autre">Autre demande</option>
-    </select>
-    
-    {/* L'icône positionnée en absolu à droite */}
-    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500 pointer-events-none" />
-  </div>
-</div>
+              <label htmlFor="subject" className="text-sm font-medium text-zinc-300">
+                Sujet de votre message
+              </label>
+              
+              <div className="relative">
+                <select 
+                  name="subject" 
+                  id="subject" 
+                  required
+                  defaultValue=""
+                  className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-white appearance-none pr-10 focus:outline-none focus:ring-2 focus:ring-zinc-700 transition-all"
+                >
+                  <option value="" disabled className="text-zinc-500">
+                    Veuillez choisir un motif de contact
+                  </option>
+                  <option value="partenariat">Proposition de partenariat / Label</option>
+                  <option value="support">Support technique</option>
+                  <option value="autre">Autre demande</option>
+                </select>
+                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500 pointer-events-none" />
+              </div>
+            </div>
           )}
 
           {/* Champs spécifiques : SIGNALEMENT DE BUG */}
           {formType === 'bug' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-              
               <div className="flex flex-col gap-2">
                 <label htmlFor="url" className="text-sm font-medium text-zinc-300">URL de la page concernée (Optionnel)</label>
                 <input 
@@ -168,7 +160,6 @@ export default function ContactPage() {
                   placeholder="https://rawdio.com/..."
                 />
               </div>
-              
               <div className="flex flex-col gap-2">
                 <label className="text-sm font-medium text-zinc-300">Capture d'écran (Optionnel)</label>
                 <div className="relative w-full">
@@ -221,7 +212,6 @@ export default function ContactPage() {
               <><Send className="w-4 h-4" /> Envoyer le message</>
             )}
           </button>
-
         </form>
       </main>
     </div>
