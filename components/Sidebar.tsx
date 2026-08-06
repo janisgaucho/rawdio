@@ -44,7 +44,7 @@ export default function Sidebar() {
       <nav className="p-4 flex-1 overflow-y-auto">
         
         <div className="space-y-2">
-          <Link href="/" className={getLinkClass("/")}>
+          <Link href="/dashboard" className={getLinkClass("/dashboard")}>
             <div className="flex items-center gap-3">
                 <Home size={20} />
                 <span>Accueil</span>

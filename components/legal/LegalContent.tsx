@@ -1,14 +1,14 @@
 export default function LegalContent() {
   return (
-    <main id="mentions-legales" className="text-zinc-400">
+    <div id="mentions-legales" className="text-zinc-400 max-w-5xl mx-auto py-16">
       <h1 className="text-3xl font-bold text-white mb-8 text-center md:text-left">Mentions légales</h1>
-      
+
       <div className="space-y-8 text-sm leading-relaxed">
         <div>
           <h2 className="text-lg font-semibold text-white mb-2">1. Éditeur du site</h2>
           <p>
-            Le site web Rawdio est édité à titre personnel par :<br/>
-            Janis Botella<br/>
+            Le site web Rawdio est édité à titre personnel par :<br />
+            Janis Botella<br />
             Email : botellajvnis@gmail.com
           </p>
           <p className="mt-2 text-xs text-zinc-500">
@@ -18,10 +18,10 @@ export default function LegalContent() {
         <div>
           <h2 className="text-lg font-semibold text-white mb-2">2. Hébergement</h2>
           <p>
-            L'hébergement du site est assuré par la société :<br/>
-            Vercel Inc.<br/>
-            Adresse : 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis<br/>
-            Site web : https://vercel.com<br/>
+            L'hébergement du site est assuré par la société :<br />
+            Vercel Inc.<br />
+            Adresse : 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis<br />
+            Site web : https://vercel.com<br />
             Contact : privacy@vercel.com
           </p>
         </div>
@@ -34,6 +34,6 @@ export default function LegalContent() {
           <p>Le site Rawdio s'engage à ce que la collecte et le traitement de vos données, effectués à partir du site, soient conformes au règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés. Les données stockées (fichiers audio, commentaires, profils) le sont dans un cadre strictement privé et sécurisé. Pour toute information ou exercice de vos droits Informatique et Libertés (droit d'accès, de rectification ou de suppression) sur les traitements de données personnelles gérés par Rawdio, vous pouvez contacter l'éditeur via l'adresse email mentionnée plus haut.</p>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

@@ -24,6 +24,7 @@ const pageTitles: { [key: string]: { title: string; icon: React.ReactNode } } = 
     '/account': { title: 'Mon Compte', icon: <User size={28} /> },
     '/subscription': { title: 'Abonnement', icon: <CreditCard size={28} /> },
     '/contact': { title: 'Contact', icon: <SquarePen size={28} /> },
+    '/legal': { title: 'Mentions légales', icon: null },
 };
 
 export default function MainAppLayout({

@@ -255,7 +255,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   // 2. FIN DE L'UPLOAD (Appelé par la modale)
   const finalizeUpload = async (
     file: File, 
-    data: { bpm: string; key: string; title: string; auteur?: string; interprete?: string; beatmaker?: string; soundEngineer: string; duration: string; type: string; genre: string; bitrate?: number; sampleRate?: number },
+    data: { bpm: string; key: string; title: string; auteur?: string; interprete?: string; beatmaker?: string; soundEngineer: string; duration: string; type: string; genre: string; bitrate?: number; sampleRate?: number; lyrics?: string },
     coverFile?: File
   ) => {
     if (!user) {
@@ -334,6 +334,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         soundEngineer: data.soundEngineer,
         type: data.type,
         genre: data.genre,
+        lyrics: data.lyrics || "",
         versions: [initialVersion], // On initialise le tableau des versions
         url: downloadURL,
         createdAt: new Date(),
@@ -473,10 +474,11 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   };
 
   // Fonction appelée quand l'user valide la modale
-  const handleModalConfirm = async (data: { bpm: string; key: string; title: string; auteur?: string; interprete?: string; beatmaker?: string; soundEngineer: string; type: string; genre: string; coverFile?: File }) => {
+  const handleModalConfirm = async (data: { bpm: string; key: string; title: string; auteur?: string; interprete?: string; beatmaker?: string; soundEngineer: string; type: string; genre: string; lyrics?: string; coverFile?: File; removeCover?: boolean }) => {
     if (pendingFile) {
       // Cas UPLOAD
-      finalizeUpload(pendingFile.file, { ...data, duration: pendingFile.duration, bitrate: pendingFile.bitrate, sampleRate: pendingFile.sampleRate }, data.coverFile);
+      const { removeCover, ...uploadData } = data;
+      finalizeUpload(pendingFile.file, { ...uploadData, duration: pendingFile.duration, bitrate: pendingFile.bitrate, sampleRate: pendingFile.sampleRate }, data.coverFile);
     } else if (editingTrack) {
       // Cas ÉDITION
       let newCoverUrl = editingTrack.coverUrl;
@@ -501,13 +503,19 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         } catch (error) {
           console.error("Erreur upload cover:", error);
         }
+      } else if (data.removeCover) {
+        // Si l'utilisateur a explicitement supprimé l'ancienne pochette sans en remettre de nouvelle
+        if (editingTrack.coverUrl) {
+          await deleteFile(editingTrack.coverUrl).catch((e: unknown) => console.warn("Erreur suppression ancienne cover:", e));
+        }
+        newCoverUrl = "";
       }
 
-      const { coverFile, ...trackData } = data;
+      const { coverFile, removeCover, ...trackData } = data;
 
       updateDoc(doc(db, "tracks", editingTrack.id), {
         ...trackData,
-        coverUrl: newCoverUrl
+        coverUrl: newCoverUrl || ""
       }).then(() => {
         setEditingTrack(null);
         setShowModal(false);
@@ -583,6 +591,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         initialSoundEngineer={editingTrack?.soundEngineer}
         initialType={editingTrack?.type}
         initialGenre={editingTrack?.genre}
+        initialLyrics={editingTrack?.lyrics}
+        initialCoverUrl={editingTrack?.coverUrl}
         file={pendingFile?.file}
         onDetectBpm={detectBpmFromFile}
       />

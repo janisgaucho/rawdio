@@ -1,40 +1,33 @@
 "use client"; // La page utilise le hook useAuthModal via le composant LandingPage
  
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link'; // Gardé pour les liens futurs
 import Image from 'next/image';
 import { useAuthModal } from '@/components/auth/AuthModal';
+import { useAuth } from '@/components/auth/AuthContext';
 import { Music, Cloud, Sparkles, ArrowRight, Shield, MessageSquare, GitBranch, AudioLines, LibraryBig } from 'lucide-react';
 import AnimatedSection from '@/components/AnimatedSection';
  
 export default function HomePage() {
   const { openModal } = useAuthModal();
-  const [isScrolled, setIsScrolled] = useState(false);
+  const { user, loading } = useAuth();
+  const router = useRouter();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
+    // Si l'utilisateur est connecté et que le chargement de l'état d'auth est terminé, on redirige.
+    if (!loading && user) {
+      router.push('/dashboard'); // Redirige vers la page principale de l'application (le dashboard)
+    }
+  }, [user, loading, router]);
  
+  // Pendant que l'on vérifie l'état de connexion, ou si l'utilisateur est connecté (avant redirection),
+  // on peut afficher un loader ou une page vide pour éviter un flash de contenu.
+  if (loading || user) {
+    return <div className="min-h-screen bg-[#0a0a0c]" />; // Ou un composant de chargement
+  }
   return (
     <>
-      {/* Le Header est maintenant ici, à l'intérieur de la page */}
-      <header className={`sticky top-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-black/50 backdrop-blur-lg border-b border-zinc-800' : 'border-b border-transparent'}`}>
-        <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-          <Link href="/" className="shrink-0">
-            <Image src="/logo.png" alt="Rawdio Logo" width={200} height={80} className="h-12 md:h-16 w-auto object-contain" priority />
-          </Link>
-          <button onClick={openModal} className="cursor-pointer px-5 py-2.5 text-sm font-semibold bg-white text-black rounded-lg transition-colors hover:bg-zinc-200">
-            Se connecter
-          </button>
-        </div>
-      </header>
-
       <main className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col items-center justify-center text-center max-w-3xl mx-auto w-full min-h-[calc(100vh-100px)]">
           <AnimatedSection>

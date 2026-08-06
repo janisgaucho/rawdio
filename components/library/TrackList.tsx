@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Play, Music2, Trash2, MoreVertical, Edit2, Heart, ChevronUp, ChevronDown, ArrowUpDown } from "lucide-react";
+import { Play, Pause, Music2, Heart, ChevronLeft, ChevronRight } from "lucide-react";
 import { useAudio } from "@/components/audio/AudioContext";
 
 interface TrackListProps {
@@ -10,145 +10,150 @@ interface TrackListProps {
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
   onSort?: (column: string) => void;
+  title?: React.ReactNode;
 }
 
-export default function TrackList({ tracks, sortBy, sortOrder, onSort }: TrackListProps) {
-  const { playlist: allTracks, playTrack, deleteTrack, editTrack, toggleFavorite } = useAudio();
+export default function TrackList({ tracks, sortBy, sortOrder, onSort, title }: TrackListProps) {
+  const { playlist: allTracks, playTrack, toggleFavorite, currentTrack, isPlaying } = useAudio();
   const playlist = tracks || allTracks;
-  const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  const renderSortArrow = (column: string) => {
-    if (sortBy === column) {
-      return sortOrder === 'asc' ? <ChevronUp size={12} className="ml-1 text-white" /> : <ChevronDown size={12} className="ml-1 text-white" />;
+  const scrollLeft = () => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollBy({ left: -320, behavior: "smooth" });
     }
-    return <ArrowUpDown size={12} className="ml-1 opacity-40" />;
+  };
+
+  const scrollRight = () => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollBy({ left: 320, behavior: "smooth" });
+    }
   };
 
   if (playlist.length === 0) {
     return (
-      <div className="text-center text-gray-500 py-10">
-        Aucune piste trouvée. Upload ton premier son !
+      <div className="text-center text-zinc-500 py-16 bg-white/[0.02] border border-white/5 rounded-3xl backdrop-blur-sm my-4">
+        <Music2 size={48} className="mx-auto text-zinc-600 mb-3 animate-pulse" />
+        <p className="text-lg font-medium text-zinc-400">Aucune piste trouvée.</p>
+        <p className="text-sm text-zinc-600 mt-1">Uploadez votre premier morceau pour alimenter votre bibliothèque !</p>
       </div>
     );
   }
 
   return (
-    <div className="w-full">
-      {/* En-tête */}
-      <div className="grid grid-cols-12 gap-4 px-4 py-2 border-b border-[#262626] text-xs font-medium text-gray-500">
-        <div 
-          className={`col-span-6 flex items-center ${onSort ? 'cursor-pointer hover:text-white' : ''}`}
-          onClick={() => onSort && onSort('title')}
-        >
-          Titre {renderSortArrow('title')}
+    <div className="w-full space-y-4">
+      {/* --- En-tête : Titre & Boutons de navigation --- */}
+      <div className="flex items-center justify-between gap-4 px-1 border-b pb-4">
+        <div className="flex items-center gap-2 self-end">
+          {title}
         </div>
-
-        <div 
-          className={`col-span-2 text-right flex justify-end items-center ${onSort ? 'cursor-pointer hover:text-white' : ''}`}
-          onClick={() => onSort && onSort('duration')}
-        >
-          Durée {renderSortArrow('duration')}
-        </div>
-        <div 
-          className={`col-span-3 text-right flex justify-end items-center ${onSort ? 'cursor-pointer hover:text-white' : ''}`}
-          onClick={() => onSort && onSort('date')}
-        >
-          Ajouté {renderSortArrow('date')}
-        </div>
-      </div>
-
-      <div className="mt-2">
-        {playlist.map((track) => (
-          <div 
-            key={track.id} 
-            onClick={() => router.push(`/track/${track.id}`)}
-            className="group grid grid-cols-12 gap-4 px-4 py-3 items-center hover:bg-[#1a1a1a] rounded-lg transition-colors cursor-pointer border border-transparent hover:border-[#262626]"
+        {/* --- Boutons de navigation du Carousel --- */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={scrollLeft}
+            aria-label="Défiler vers la gauche"
+            className="size-10 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white transition-all hover:scale-105 active:scale-95 shadow-md cursor-pointer"
           >
-            {/* Titre */}
-            <div className="col-span-6 flex items-center gap-4 overflow-hidden">
-              <div 
-                onClick={(e) => { e.stopPropagation(); playTrack(track); }}
-                className="relative w-8 h-8 flex items-center justify-center bg-[#1a1a1a] rounded overflow-hidden group-hover:bg-white group-hover:text-black transition-colors text-gray-400 hover:scale-110"
-              >
-                {track.coverUrl ? (
-                  <>
-                    <img 
-                      src={track.coverUrl} 
-                      alt={track.title} 
-                      className="absolute inset-0 w-full h-full object-cover group-hover:hidden" 
-                    />
-                    <div className="absolute inset-0 p-0.5 flex flex-col justify-start items-start bg-linear-to-b from-black/60 to-transparent pointer-events-none group-hover:hidden">
-                        <h1 className="text-white text-[4px] font-bold leading-none line-clamp-1">{track.title}</h1>
-                        <p className="text-white/90 text-[3px] font-light leading-none truncate w-full">{track.artist}</p>
-                    </div>
-                  </>
-                ) : (
-                  <Music2 size={16} className="group-hover:hidden" />
-                )}
-                <Play size={16} fill="black" className="hidden group-hover:block ml-0.5 z-10" />
-              </div>
-              <div className="overflow-hidden">
-                <div className="text-sm font-medium text-white truncate">
-                  {track.title}
-                </div>
-                <div className="text-xs text-gray-500 truncate">{track.artist}</div>
-              </div>
-            </div>
-            
-            <div className="col-span-2 text-right text-xs text-gray-500 font-mono">
-                {track.duration}
-            </div>
-             <div className="col-span-3 text-right text-xs text-gray-500 truncate">
-                {track.date}
-            </div>
-
-            {/* Actions */}
-            <div className="col-span-1 flex justify-end items-center gap-2 relative">
-                {/* Menu 3 points */}
-                <button 
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        setMenuOpenId(menuOpenId === track.id ? null : track.id);
-                    }}
-                    className="p-2 text-gray-500 hover:text-white hover:bg-white/10 rounded-full transition opacity-100 md:opacity-0 md:group-hover:opacity-100"
-                >
-                    <MoreVertical size={18} />
-                </button>
-
-                {/* Dropdown Menu */}
-                {menuOpenId === track.id && (
-                    <>
-                        {/* Overlay invisible pour fermer le menu au clic ailleurs */}
-                        <div className="fixed inset-0 z-10" onClick={(e) => { e.stopPropagation(); setMenuOpenId(null); }} />
-                        
-                        <div className="absolute right-0 top-8 w-56 bg-[#222] border border-[#333] rounded-xl shadow-2xl z-20 overflow-hidden py-1">
-                            <button 
-                                onClick={(e) => { e.stopPropagation(); toggleFavorite(track); setMenuOpenId(null); }}
-                                className="w-full text-left px-4 py-3 text-sm text-white hover:bg-[#333] flex items-center gap-3 transition-colors"
-                            >
-                                <Heart size={14} className={track.isFavorite ? "fill-red-500 text-red-500" : "text-gray-400"} /> 
-                                {track.isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
-                            </button>
-                            <button 
-                                onClick={(e) => { e.stopPropagation(); editTrack(track); setMenuOpenId(null); }}
-                                className="w-full text-left px-4 py-3 text-sm text-white hover:bg-[#333] flex items-center gap-3 transition-colors"
-                            >
-                                <Edit2 size={14} className="text-gray-400" /> Éditer les informations
-                            </button>
-                            <button 
-                                onClick={(e) => { e.stopPropagation(); deleteTrack(track.id, track.url); setMenuOpenId(null); }}
-                                className="w-full text-left px-4 py-3 text-sm text-red-400 hover:bg-red-500/10 flex items-center gap-3 transition-colors border-t border-[#333]"
-                            >
-                                <Trash2 size={14} /> Supprimer
-                            </button>
-                        </div>
-                    </>
-                )}
-            </div>
-          </div>
-        ))}
+            <ChevronLeft size={20} />
+          </button>
+          <button
+            type="button"
+            onClick={scrollRight}
+            aria-label="Défiler vers la droite"
+            className="size-10 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white transition-all hover:scale-105 active:scale-95 shadow-md cursor-pointer"
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
       </div>
-    </div>
+
+      {/* --- Conteneur Carousel --- */}
+      <div
+        ref={scrollRef}
+        className="flex gap-6 overflow-x-auto pb-6 pt-2 snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden select-none"
+      >
+        {playlist.map((track) => {
+          const isThisPlaying = currentTrack?.id === track.id && isPlaying;
+          const artistName = track.artist || track.interprete || track.beatmaker || "Artiste inconnu";
+
+          return (
+            <div
+              key={track.id}
+              onClick={() => router.push(`/track/${track.id}`)}
+              className="group relative flex flex-col w-52 sm:w-56 shrink-0 snap-start cursor-pointer"
+            >
+              {/* Carte Cover */}
+              <div className="relative w-52 h-52 sm:w-56 sm:h-56 bg-zinc-900/90 border border-white/10 rounded-2xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.4)] group-hover:border-white/20 transition-colors flex items-center justify-center">
+                {track.coverUrl ? (
+                  <img
+                    src={track.coverUrl}
+                    alt={track.title}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-linear-to-br from-[#202024] to-[#101012] flex items-center justify-center relative p-4 text-center">
+                    <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-25"></div>
+                    <Music2 size={48} className="text-zinc-600" />
+                  </div>
+                )}
+
+                {/* Section en haut dans la pochette au hover (pour l'instant, uniquement l'icône favoris à droite) */}
+                <div className={`absolute top-3 inset-x-3 z-30 flex items-center justify-end pointer-events-none transition-opacity duration-300 ${
+                  track.isFavorite ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                }`}>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleFavorite(track);
+                    }}
+                    className="size-9 bg-black/60 hover:bg-black/80 text-zinc-300 hover:text-white rounded-full flex items-center justify-center border border-white/10 backdrop-blur-md transition-all shadow-lg cursor-pointer pointer-events-auto hover:scale-105 active:scale-95"
+                    title={track.isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+                  >
+                    <Heart size={16} className={track.isFavorite ? "fill-red-500 text-red-500" : "text-zinc-300 hover:text-white"} />
+                  </button>
+                </div>
+
+                {/* Overlay Play / Pause au survol ou si le morceau joue */}
+                <div
+                  className={`absolute inset-0 z-20 bg-black/40 backdrop-blur-[2px] flex items-center justify-center transition-opacity duration-300 pointer-events-none ${isThisPlaying ? "opacity-100 bg-black/30" : "opacity-0 group-hover:opacity-100"
+                    }`}
+                >
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      playTrack(track);
+                    }}
+                    className="size-14 bg-white text-black rounded-full flex items-center justify-center shadow-2xl transition-colors hover:bg-neutral-100 cursor-pointer pointer-events-auto"
+                    title={isThisPlaying ? "Pause" : "Lire"}
+                  >
+                    {isThisPlaying ? (
+                      <Pause size={24} fill="currentColor" />
+                    ) : (
+                      <Play size={24} fill="currentColor" className="ml-1" />
+                    )}
+                  </button>
+                </div>
+
+              </div>
+
+
+              {/* Titre & Artiste en dessous de la pochette */}
+              <div className="mt-3.5 px-1 flex flex-col min-w-0">
+                <span className="text-base font-bold text-white group-hover:text-zinc-100 transition-colors truncate">
+                  {track.title || "Sans titre"}
+                </span>
+                <span className="text-sm font-medium text-zinc-400 truncate mt-0.5">
+                  {artistName}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div >
   );
 }

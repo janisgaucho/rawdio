@@ -49,7 +49,7 @@ function AuthModal({ isOpen, onClose }: AuthModalProps) {
   return (
     <div className="fixed inset-0 z-9999 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div className="relative w-full max-w-md mx-4 bg-black/40 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl text-white p-8" onClick={(e) => e.stopPropagation()}>
-        
+
         <button onClick={onClose} className="absolute top-6 right-6 text-white/40 hover:text-white transition">
           <X size={20} />
         </button>
@@ -87,7 +87,7 @@ function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
           {error && <p className="text-red-400 text-sm text-center">{error}</p>}
 
-          <button type="submit" className="w-full py-3 mt-4 bg-white text-black font-bold rounded-xl hover:bg-gray-200 transition flex items-center justify-center gap-2">
+          <button type="submit" className="w-full py-3 mt-4 bg-white text-black font-bold rounded-xl hover:bg-gray-200 transition flex items-center justify-center gap-2 cursor-pointer">
             {isLogin ? <LogIn size={18} /> : <ArrowRight size={18} />}
             {isLogin ? "Se connecter" : "Créer un compte"}
           </button>
@@ -100,9 +100,9 @@ function AuthModal({ isOpen, onClose }: AuthModalProps) {
             <div className="grow border-t border-white/10"></div>
           </div>
 
-          <button 
+          <button
             onClick={handleGoogleLogin}
-            className="w-full py-3 mt-2 bg-white/5 hover:bg-white/10 text-white font-bold rounded-xl transition flex items-center justify-center gap-2 border border-white/10"
+            className="w-full py-3 mt-2 bg-white/5 hover:bg-white/10 text-white font-bold rounded-xl transition flex items-center justify-center gap-2 border border-white/10 cursor-pointer"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -115,7 +115,7 @@ function AuthModal({ isOpen, onClose }: AuthModalProps) {
         </div>
 
         <div className="mt-6 text-center">
-          <button onClick={() => setIsLogin(!isLogin)} className="text-sm text-white/50 hover:text-white transition underline">
+          <button onClick={() => setIsLogin(!isLogin)} className="text-sm text-white/50 hover:text-white transition underline cursor-pointer">
             {isLogin ? "Pas encore de compte ? S'inscrire" : "Déjà un compte ? Se connecter"}
           </button>
         </div>

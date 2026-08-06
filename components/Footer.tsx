@@ -4,7 +4,7 @@ import { Instagram, Linkedin, Github } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="max-w-7xl mx-auto px-6 py-8 mt-16 border-t border-zinc-900">
+    <footer className="w-full mx-auto px-6 py-8 mt-16 border-t border-zinc-900">
       <div className="flex flex-col sm:flex-row justify-between items-center gap-6">
         <p className="text-zinc-500 text-sm flex items-center gap-1">
           © {new Date().getFullYear()} <a href="https://www.janisbotella.com" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-300 transition-colors">Janis Botella</a>. Tous droits réservés.

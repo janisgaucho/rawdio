@@ -5,7 +5,6 @@ import { AudioProvider } from "@/components/audio/AudioContext";
 import { AuthProvider } from "@/components/auth/AuthContext";
 import { AuthModalProvider } from "@/components/auth/AuthModal";
 import { cn } from "@/lib/utils";
-import React, { Suspense } from "react";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 const inter = Inter({ subsets: ["latin"] });
@@ -26,9 +25,6 @@ export default function RootLayout({
         <AuthProvider>
           <AudioProvider>
             <AuthModalProvider>
-              {/* 
-                Next.js insérera ici le layout de (public) ou (main) en fonction de l'URL.
-              */}
               {children}
             </AuthModalProvider>
           </AudioProvider>

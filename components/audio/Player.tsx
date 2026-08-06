@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import WaveSurfer from "wavesurfer.js";
 import { Play, Pause, Volume2, VolumeX, SkipBack, SkipForward, Repeat, Shuffle, AlertCircle, Music } from "lucide-react";
 import { useAudio } from "./AudioContext";
+import Link from "next/link";
 
 export default function Player() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -84,24 +85,24 @@ export default function Player() {
   // Gestion de la navigation
   const handleNext = useCallback(() => {
     if (!currentTrack || playlist.length === 0) return;
-    
+
     if (isShuffle) {
-        const randomIndex = Math.floor(Math.random() * playlist.length);
-        playTrack(playlist[randomIndex]);
+      const randomIndex = Math.floor(Math.random() * playlist.length);
+      playTrack(playlist[randomIndex]);
     } else {
-        const currentIndex = playlist.findIndex(t => t.id === currentTrack.id);
-        const nextIndex = (currentIndex + 1) % playlist.length;
-        playTrack(playlist[nextIndex]);
+      const currentIndex = playlist.findIndex(t => t.id === currentTrack.id);
+      const nextIndex = (currentIndex + 1) % playlist.length;
+      playTrack(playlist[nextIndex]);
     }
   }, [currentTrack, playlist, isShuffle, playTrack]);
 
   const handlePrev = useCallback(() => {
     if (!currentTrack || playlist.length === 0) return;
-    
+
     if (wavesurfer.current && wavesurfer.current.getCurrentTime() > 3) {
-        wavesurfer.current.seekTo(0);
-        wavesurfer.current.play();
-        return;
+      wavesurfer.current.seekTo(0);
+      wavesurfer.current.play();
+      return;
     }
 
     const currentIndex = playlist.findIndex(t => t.id === currentTrack.id);
@@ -114,12 +115,12 @@ export default function Player() {
     if (!wavesurfer.current) return;
 
     const onFinish = () => {
-        if (isLoop) {
-            wavesurfer.current?.seekTo(0);
-            wavesurfer.current?.play();
-        } else {
-            handleNext();
-        }
+      if (isLoop) {
+        wavesurfer.current?.seekTo(0);
+        wavesurfer.current?.play();
+      } else {
+        handleNext();
+      }
     };
 
     wavesurfer.current.un("finish", onFinish);
@@ -153,10 +154,10 @@ export default function Player() {
 
   return (
     <div className="w-full h-full flex flex-col md:flex-row md:items-center justify-between px-2 py-3 md:py-0 md:px-6 md:gap-4">
-      
+
       {/* --- WAVEFORM (Visible partout : En haut sur mobile, au milieu sur desktop) --- */}
-      <div 
-        ref={containerRef} 
+      <div
+        ref={containerRef}
         className={`hidden md:block w-full md:flex-1 order-1 md:order-2 opacity-80 hover:opacity-100 transition-all duration-300 cursor-pointer overflow-hidden px-4 md:px-0 ${currentTrack ? 'h-10 mt-1 mb-2' : 'h-0'} md:h-12 md:mt-0 md:mb-0`}
       />
 
@@ -168,19 +169,27 @@ export default function Player() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={currentTrack.coverUrl} alt={currentTrack.title} className="w-full h-full object-cover" />
             ) : (
-              <Music size={20} className="text-zinc-500"/>
+              <Music size={20} className="text-zinc-500" />
             )}
           </div>
           <div className="flex flex-col overflow-hidden min-w-0">
-            <span className="text-sm font-bold truncate text-white pr-2">{currentTrack ? currentTrack.title : "Aucune lecture"}</span>
+            <span className="text-sm font-bold truncate text-white pr-2">
+              {currentTrack ? (
+                <Link href={`/track/${currentTrack.id}`} className="hover:underline hover:text-zinc-200 transition-colors cursor-pointer">
+                  {currentTrack.title}
+                </Link>
+              ) : (
+                "Aucune lecture"
+              )}
+            </span>
             <span className="text-xs text-gray-400 truncate">
-              {currentTrack 
+              {currentTrack
                 ? ((currentTrack.interprete && currentTrack.interprete !== '-') || (currentTrack.beatmaker && currentTrack.beatmaker !== '-')) ? (currentTrack.interprete || currentTrack.beatmaker) : "Artiste inconnu"
                 : "Sélectionne une piste"}
             </span>
           </div>
         </div>
-        <button 
+        <button
           onClick={togglePlay}
           disabled={!currentTrack}
           className={`w-10 h-10 flex items-center justify-center shrink-0 rounded-full transition ${currentTrack ? 'bg-white text-black hover:scale-105' : 'bg-[#222] text-gray-500 cursor-not-allowed'}`}
@@ -193,37 +202,45 @@ export default function Player() {
       <div className="hidden md:flex items-center gap-4 min-w-max order-1 md:order-1">
         {/* Cover Desktop */}
         <div className="w-14 h-14 bg-zinc-800 rounded-md shrink-0 flex items-center justify-center overflow-hidden">
-           {currentTrack?.coverUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={currentTrack.coverUrl} alt={currentTrack.title} className="w-full h-full object-cover" />
-            ) : <Music size={28} className="text-zinc-500" />}
+          {currentTrack?.coverUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={currentTrack.coverUrl} alt={currentTrack.title} className="w-full h-full object-cover" />
+          ) : <Music size={28} className="text-zinc-500" />}
         </div>
         {/* Infos Desktop */}
-        <div className="flex flex-col justify-center overflow-hidden w-32 xl:w-48">
-          <span className="text-sm font-bold text-white truncate">{currentTrack ? currentTrack.title : "Aucune lecture"}</span>
-          <span className="text-xs text-gray-400 truncate">{error ? <span className="text-red-400 flex items-center gap-1"><AlertCircle size={12}/> {error}</span> : (currentTrack ? (currentTrack.interprete || currentTrack.beatmaker) : "Sélectionne une piste")}</span>
+        <div className="flex flex-col justify-center overflow-hidden w-32 xl:w-48 border-r">
+          <span className="text-sm font-bold text-white truncate">
+            {currentTrack ? (
+              <Link href={`/track/${currentTrack.id}`} className="hover:underline hover:text-zinc-200 transition-colors cursor-pointer">
+                {currentTrack.title}
+              </Link>
+            ) : (
+              "Aucune lecture"
+            )}
+          </span>
+          <span className="text-xs text-gray-400 truncate">{error ? <span className="text-red-400 flex items-center gap-1"><AlertCircle size={12} /> {error}</span> : (currentTrack ? (currentTrack.interprete || currentTrack.beatmaker) : "Sélectionne une piste")}</span>
         </div>
         {/* Contrôles Desktop */}
-        <div className="flex items-center gap-3 ml-2">
-          <button onClick={() => setIsShuffle(!isShuffle)} className={`hover:text-white transition ${isShuffle ? 'text-green-400' : 'text-zinc-600'}`} title="Aléatoire"><Shuffle size={16} /></button>
-          <button onClick={handlePrev} className="text-zinc-400 hover:text-white transition" title="Précédent"><SkipBack size={20} fill="currentColor" /></button>
-          <button onClick={togglePlay} disabled={!currentTrack} className={`w-10 h-10 flex items-center justify-center rounded-full transition ${currentTrack ? 'bg-white text-black hover:scale-105' : 'bg-[#222] text-gray-500 cursor-not-allowed'}`}>{isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="ml-1" />}</button>
-          <button onClick={handleNext} className="text-zinc-400 hover:text-white transition" title="Suivant"><SkipForward size={20} fill="currentColor" /></button>
-          <button onClick={() => setIsLoop(!isLoop)} className={`hover:text-white transition ${isLoop ? 'text-green-400' : 'text-zinc-600'}`} title="En boucle"><Repeat size={16} /></button>
+        <div className="flex items-center gap-3 mx-4">
+          <button onClick={() => setIsShuffle(!isShuffle)} className={`cursor-pointer hover:text-white transition ${isShuffle ? 'text-green-400' : 'text-zinc-600'}`} title="Aléatoire"><Shuffle size={16} /></button>
+          <button onClick={handlePrev} className="cursor-pointer text-zinc-400 hover:text-white transition" title="Précédent"><SkipBack size={20} fill="currentColor" /></button>
+          <button onClick={togglePlay} disabled={!currentTrack} className={`cursor-pointer w-10 h-10 flex items-center justify-center rounded-full transition ${currentTrack ? 'bg-white text-black' : 'bg-[#222] text-gray-500 cursor-not-allowed'}`}>{isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="ml-1" />}</button>
+          <button onClick={handleNext} className="cursor-pointer text-zinc-400 hover:text-white transition" title="Suivant"><SkipForward size={20} fill="currentColor" /></button>
+          <button onClick={() => setIsLoop(!isLoop)} className={`cursor-pointer hover:text-white transition ${isLoop ? 'text-green-400' : 'text-zinc-600'}`} title="En boucle"><Repeat size={16} /></button>
         </div>
       </div>
 
       {/* --- VOLUME DESKTOP --- */}
       <div className="hidden md:flex items-center gap-3 text-gray-400 min-w-32 justify-end order-3 md:order-3">
-        <button onClick={toggleMute} className="hover:text-white transition">
+        <button onClick={toggleMute} className="cursor-pointer hover:text-white transition">
           {isMuted || volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
         </button>
-        
-        <input 
-          type="range" 
-          min="0" 
-          max="1" 
-          step="0.05" 
+
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
           value={isMuted ? 0 : volume}
           onChange={handleVolumeChange}
           className="w-20 h-1 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white hover:accent-gray-200"

@@ -19,6 +19,7 @@ const pageTitles: { [key: string]: { title: string; icon: React.ReactNode } } = 
     '/account': { title: 'Mon Compte', icon: <User size={28} /> },
     '/subscription': { title: 'Abonnement', icon: <CreditCard size={28} /> },
     '/contact': { title: 'Contact', icon: <SquarePen size={28} /> },
+    '/dashboard': { title: 'Accueil', icon: <SquarePen size={28} /> },
 };
 
 export default function Header() {
@@ -69,7 +70,7 @@ export default function Header() {
                                     <HardDrive size={16} /> <span>Stockage</span>
                                 </Link>
                                 <div className="h-px bg-[#222] my-1"></div>
-                                <button onClick={() => { logout(); setIsUserMenuOpen(false); }} className="w-full px-4 py-2.5 text-left text-sm text-red-400 hover:bg-red-500/10 flex items-center gap-2 transition-colors">
+                                <button onClick={() => { logout(); setIsUserMenuOpen(false); }} className="w-full px-4 py-2.5 text-left text-sm text-red-400 hover:bg-red-500/10 flex items-center gap-2 transition-colors cursor-pointer">
                                     <LogOut size={16} /> <span>Se déconnecter</span>
                                 </button>
                             </div>
