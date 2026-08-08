@@ -2,10 +2,22 @@
 
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import fs from 'fs';
+import path from 'path';
 
 function getFirebaseAdmin() {
   if (getApps().length === 0) {
-    const serviceAccount = require('@/functions/serviceAccountKey.json');
+    let serviceAccount;
+    
+    // Si on est sur Vercel (ou qu'on a configuré la variable d'env)
+    if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
+      serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
+    } else {
+      // En dev local, on utilise le fichier (avec fs pour éviter que Webpack cherche à le bundler sur Vercel)
+      const serviceAccountPath = path.join(process.cwd(), 'functions', 'serviceAccountKey.json');
+      serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'));
+    }
+
     initializeApp({
       credential: cert(serviceAccount)
     });
