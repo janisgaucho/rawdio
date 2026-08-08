@@ -2,12 +2,11 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { doc, getDoc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { Loader2, CheckCircle2, XCircle, LogIn } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/AuthContext";
 import { useAuthModal } from "@/components/auth/AuthModal";
+import { verifyInvite, acceptInvite, declineInvite } from "@/app/(main)/actions/inviteActions";
 
 function InviteContent() {
     const router = useRouter();
@@ -40,45 +39,35 @@ function InviteContent() {
             }
 
             try {
-                const trackRef = doc(db, "tracks", trackId);
-                const trackSnap = await getDoc(trackRef);
+                const res = await verifyInvite(trackId, token, email);
 
-                if (!trackSnap.exists()) {
+                if (res.error) {
                     setStatus("error");
-                    setErrorMessage("Ce morceau n'existe plus.");
+                    setErrorMessage(res.error);
                     return;
                 }
 
-                const trackData = trackSnap.data();
-                const pendingCollaborators = trackData.pendingCollaborators || [];
-                
-                const inviteMatch = pendingCollaborators.find((p: any) => p.email === email && p.token === token);
-
-                if (!inviteMatch) {
-                    // Peut-être que l'invitation a déjà été acceptée
-                    if (trackData.sharedWith?.includes(user.email) || trackData.sharedWith?.includes(email)) {
-                        setStatus("success");
-                        setTimeout(() => router.push(`/track/${trackId}`), 2000);
-                        return;
-                    }
-                    setStatus("error");
-                    setErrorMessage("Cette invitation a expiré, est invalide, ou a été annulée.");
+                if (res.alreadyAccepted) {
+                    setStatus("success");
+                    setTimeout(() => router.push(`/track/${trackId}`), 2000);
                     return;
                 }
 
                 // L'invitation est valide, on affiche les détails pour acceptation
-                setTrackInfo({
-                    id: trackId,
-                    title: trackData.title || "Titre inconnu",
-                    interprete: trackData.interprete || "Artiste inconnu"
-                });
-                setInviteMatchData(inviteMatch);
+                if (res.track) {
+                    setTrackInfo({
+                        id: res.track.id,
+                        title: res.track.title || "Titre inconnu",
+                        interprete: res.track.interprete || "Artiste inconnu"
+                    });
+                }
+                setInviteMatchData(res.inviteMatch);
                 setStatus("pending_action");
 
-            } catch (error) {
+            } catch (error: any) {
                 console.error("Erreur lors de la vérification:", error);
                 setStatus("error");
-                setErrorMessage("Une erreur réseau est survenue ou vous n'avez pas l'autorisation.");
+                setErrorMessage(error?.message || "Une erreur réseau est survenue ou vous n'avez pas l'autorisation.");
             }
         };
 
@@ -89,19 +78,17 @@ function InviteContent() {
         if (!trackInfo || !inviteMatchData || !user) return;
         setStatus("loading");
         try {
-            const trackRef = doc(db, "tracks", trackInfo.id);
-            await updateDoc(trackRef, {
-                pendingCollaborators: arrayRemove(inviteMatchData),
-                sharedWith: arrayUnion(user.email)
-            });
+            const res = await acceptInvite(trackInfo.id, inviteMatchData, user.email || "");
+            if (res.error) throw new Error(res.error);
+
             setStatus("success");
             setTimeout(() => {
                 router.push(`/track/${trackInfo.id}`);
             }, 2000);
-        } catch (error) {
+        } catch (error: any) {
             console.error("Erreur lors de l'acceptation:", error);
             setStatus("error");
-            setErrorMessage("Erreur lors de l'acceptation de l'invitation.");
+            setErrorMessage(error?.message || "Erreur lors de l'acceptation de l'invitation.");
         }
     };
 
@@ -109,15 +96,14 @@ function InviteContent() {
         if (!trackInfo || !inviteMatchData) return;
         setStatus("loading");
         try {
-            const trackRef = doc(db, "tracks", trackInfo.id);
-            await updateDoc(trackRef, {
-                pendingCollaborators: arrayRemove(inviteMatchData)
-            });
+            const res = await declineInvite(trackInfo.id, inviteMatchData);
+            if (res.error) throw new Error(res.error);
+
             router.push("/");
-        } catch (error) {
+        } catch (error: any) {
             console.error("Erreur lors du refus:", error);
             setStatus("error");
-            setErrorMessage("Erreur lors du refus de l'invitation.");
+            setErrorMessage(error?.message || "Erreur lors du refus de l'invitation.");
         }
     };
 
