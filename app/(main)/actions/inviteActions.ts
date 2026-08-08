@@ -2,13 +2,10 @@
 
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
-import fs from 'fs';
-import path from 'path';
 
 function getFirebaseAdmin() {
   if (getApps().length === 0) {
-    const serviceAccountPath = path.join(process.cwd(), 'functions', 'serviceAccountKey.json');
-    const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'));
+    const serviceAccount = require('@/functions/serviceAccountKey.json');
     initializeApp({
       credential: cert(serviceAccount)
     });
