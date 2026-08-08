@@ -117,6 +117,31 @@ export default function TrackPage() {
         }
     };
 
+    const handleDeleteVersion = async (versionId: string) => {
+        if (!track || !user) return;
+        
+        const version = track.versions?.find(v => v.id === versionId);
+        if (!version) return;
+
+        if (track.userId !== user.uid && version.authorId !== user.uid) {
+            alert("Vous n'avez pas l'autorisation de supprimer cette version.");
+            return;
+        }
+
+        if (confirm(`Êtes-vous sûr de vouloir supprimer la version "${version.name}" ?`)) {
+            try {
+                const updatedVersions = track.versions?.filter(v => v.id !== versionId) || [];
+                
+                await updateDoc(doc(db, "tracks", track.id), {
+                    versions: updatedVersions
+                });
+            } catch (error) {
+                console.error("Erreur suppression version:", error);
+                alert("Erreur lors de la suppression.");
+            }
+        }
+    };
+
     const playVersion = (version: TrackVersion) => {
         // On crée un objet Track temporaire pour jouer cette version spécifique
         const versionTrack: Track = {
@@ -290,49 +315,66 @@ export default function TrackPage() {
 
         const emailToAdd = shareEmail.trim().toLowerCase();
 
-        // Si l'utilisateur n'a pas été sélectionné via la liste, on vérifie s'il existe en base
-        if (!selectedUser) {
-            try {
-                const usersRef = collection(db, "users");
-                // On vérifie l'email exact ET l'email en minuscules (pour gérer la casse)
-                const q1 = query(usersRef, where("email", "==", emailToAdd));
-                const q2 = query(usersRef, where("emailLower", "==", emailToAdd.toLowerCase()));
+        // Vérifie si déjà partagé
+        if (track.sharedWith?.includes(emailToAdd)) {
+            alert("Cet utilisateur collabore déjà sur ce morceau.");
+            return;
+        }
 
-                const [snap1, snap2] = await Promise.all([getDocs(q1), getDocs(q2)]);
-
-                if (snap1.empty && snap2.empty) {
-                    alert("Utilisateur introuvable. Veuillez sélectionner un utilisateur dans la liste ou vérifier l'adresse email.");
-                    return;
-                }
-            } catch (error) {
-                console.error("Erreur vérification utilisateur:", error);
-                return;
-            }
+        // Vérifie si déjà en attente
+        const isPending = (track as any).pendingCollaborators?.some((p: any) => p.email === emailToAdd);
+        if (isPending) {
+            alert("Une invitation a déjà été envoyée à cet utilisateur.");
+            return;
         }
 
         try {
-            // Utilisation de arrayUnion pour ajouter sans doublon et créer le tableau si nécessaire
+            // Générer un token unique
+            const token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+            
+            // Envoyer l'email via Server Action
+            const { sendCollaborationInvite } = await import("@/app/(main)/actions/sendEmail");
+            const res = await sendCollaborationInvite(emailToAdd, track.id, track.title, user?.displayName || "Un utilisateur", token);
+            
+            if (!res.success) {
+                alert("Erreur lors de l'envoi de l'email.");
+                return;
+            }
+
+            // Ajouter aux invitations en attente
             await updateDoc(doc(db, "tracks", track.id), {
-                sharedWith: arrayUnion(emailToAdd)
+                pendingCollaborators: arrayUnion({ email: emailToAdd, token })
             });
+
             setShareEmail("");
             setSelectedUser(null);
             setSearchResults([]);
+            alert("Invitation envoyée avec succès !");
         } catch (error) {
             console.error("Erreur lors du partage:", error);
-            alert("Erreur lors du partage");
+            alert("Erreur lors de l'envoi de l'invitation");
         }
     };
 
     const handleRemoveShare = async (emailToRemove: string) => {
         if (!track) return;
         try {
-            // Utilisation de arrayRemove pour retirer l'élément proprement
             await updateDoc(doc(db, "tracks", track.id), {
                 sharedWith: arrayRemove(emailToRemove)
             });
         } catch (error) {
             console.error("Erreur lors de la suppression du partage:", error);
+        }
+    };
+
+    const handleCancelInvite = async (pendingObj: any) => {
+        if (!track) return;
+        try {
+            await updateDoc(doc(db, "tracks", track.id), {
+                pendingCollaborators: arrayRemove(pendingObj)
+            });
+        } catch (error) {
+            console.error("Erreur lors de l'annulation de l'invitation:", error);
         }
     };
 
@@ -386,7 +428,7 @@ export default function TrackPage() {
     const isCurrentTrackPlaying = currentTrack?.id === track?.id && isPlaying;
 
     return (
-        <div className="h-full w-full overflow-y-auto p-8 pb-40 text-white max-w-7xl mx-auto space-y-12">
+        <div className="w-full p-8 pb-40 text-white max-w-7xl mx-auto space-y-12">
             {/* Section En-tête : Cover à gauche, Titre/Artiste et Boutons à droite */}
             <div className="flex flex-col md:flex-row items-center md:items-end gap-8 bg-[#111] border border-white/5 p-8 rounded-3xl relative overflow-hidden shadow-2xl">
                 {/* Arrière-plan subtil avec dégradé et cover floutée si disponible */}
@@ -447,13 +489,15 @@ export default function TrackPage() {
                             <Share2 size={16} className="text-zinc-300" />
                             <span>Collaborateurs</span>
                         </button>
-                        <button
-                            onClick={handleDelete}
-                            className="px-5 py-2.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-xl text-sm text-red-400 font-semibold flex items-center gap-2 transition-colors shadow-md cursor-pointer"
-                        >
-                            <Trash2 size={16} />
-                            <span>Supprimer le morceau</span>
-                        </button>
+                        {track.userId === user?.uid && (
+                            <button
+                                onClick={handleDelete}
+                                className="px-5 py-2.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-xl text-sm text-red-400 font-semibold flex items-center gap-2 transition-colors shadow-md cursor-pointer"
+                            >
+                                <Trash2 size={16} />
+                                <span>Supprimer le morceau</span>
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>
@@ -601,7 +645,16 @@ export default function TrackPage() {
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className="flex items-center gap-4">
+                                            <div className="flex items-center gap-2">
+                                                {(track.userId === user?.uid || version.authorId === user?.uid) && (
+                                                    <button
+                                                        onClick={() => handleDeleteVersion(version.id)}
+                                                        className="p-2 text-white/40 hover:text-red-400 hover:bg-red-400/10 rounded-full transition-colors cursor-pointer"
+                                                        title="Supprimer la version"
+                                                    >
+                                                        <Trash2 size={16} />
+                                                    </button>
+                                                )}
                                                 <button
                                                     onClick={() => setExpandedVersionId(expandedVersionId === version.id ? null : version.id)}
                                                     className={`p-2 rounded-full transition-all duration-200 ${expandedVersionId === version.id ? 'bg-white text-black rotate-180' : 'text-white/40 hover:text-white hover:bg-white/10'} cursor-pointer`}
@@ -869,14 +922,25 @@ export default function TrackPage() {
                                 )}
                             </div>
 
-                            {track.sharedWith && track.sharedWith.length > 0 && (
+                            {((track.sharedWith && track.sharedWith.length > 0) || ((track as any).pendingCollaborators && (track as any).pendingCollaborators.length > 0)) && (
                                 <div className="mt-4">
                                     <h4 className="text-sm font-medium text-white/80 mb-2">Partagé avec :</h4>
                                     <div className="space-y-2">
-                                        {track.sharedWith.map((email: string, index: number) => (
+                                        {track.sharedWith?.map((email: string, index: number) => (
                                             <div key={index} className="flex justify-between items-center bg-white/5 rounded-lg px-3 py-2">
                                                 <span className="text-sm text-white/70">{email}</span>
                                                 <button onClick={() => handleRemoveShare(email)} className="text-white/40 hover:text-red-400 transition-colors">
+                                                    <X size={14} />
+                                                </button>
+                                            </div>
+                                        ))}
+                                        {(track as any).pendingCollaborators?.map((pending: any, index: number) => (
+                                            <div key={`pending-${index}`} className="flex justify-between items-center bg-white/5 border border-dashed border-white/20 rounded-lg px-3 py-2 opacity-70">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-sm text-white/70">{pending.email}</span>
+                                                    <span className="text-[10px] bg-yellow-500/20 text-yellow-500 px-2 py-0.5 rounded uppercase font-bold">En attente</span>
+                                                </div>
+                                                <button onClick={() => handleCancelInvite(pending)} className="text-white/40 hover:text-red-400 transition-colors">
                                                     <X size={14} />
                                                 </button>
                                             </div>

@@ -38,6 +38,8 @@ export default function StoragePage() {
 
     // On ne parcourt que la playlist de l'utilisateur
     playlist.forEach((track: Track) => {
+      const trackTimestamp = (track as any).createdAt?.seconds ? (track as any).createdAt.seconds * 1000 : 0;
+
       // Ajoute la cover
       if (track.coverUrl) {
         const path = getStoragePathFromUrl(track.coverUrl);
@@ -47,8 +49,9 @@ export default function StoragePage() {
             url: track.coverUrl,
             fullPath: path,
             name: path.split('/').pop() || '',
-            size: 0, // La taille n'est pas dispo sur le modèle Track pour la cover
+            size: 0, 
             date: track.date,
+            timestamp: trackTimestamp,
             category: 'image',
             trackId: track.id,
             associatedTitle: track.title,
@@ -56,7 +59,7 @@ export default function StoragePage() {
           });
         }
       }
-      // Ajoute chaque version audio
+      // 1. Ajoute d'abord chaque version audio (qui contient la vraie taille 'size')
       track.versions?.forEach((version: TrackVersion) => {
         const path = getStoragePathFromUrl(version.url);
         if (path && !filesMap.has(path)) {
@@ -67,6 +70,7 @@ export default function StoragePage() {
             name: path.split('/').pop() || '',
             size: version.size || 0,
             date: version.createdAt,
+            timestamp: new Date(version.createdAt).getTime(),
             category: 'audio',
             type: version.fileType,
             trackId: track.id,
@@ -75,10 +79,32 @@ export default function StoragePage() {
           });
         }
       });
+
+      // 2. Ensuite, ajoute le fichier audio principal (uniquement si ce n'est pas déjà ajouté)
+      // Cela sert de fallback pour les anciens tracks qui n'ont pas de 'versions'
+      if (track.url) {
+        const path = getStoragePathFromUrl(track.url);
+        if (path && !filesMap.has(path)) {
+          filesMap.set(path, {
+            id: path,
+            url: track.url,
+            fullPath: path,
+            name: path.split('/').pop() || '',
+            size: 0,
+            date: track.date,
+            timestamp: trackTimestamp,
+            category: 'audio',
+            type: track.type || 'audio/mpeg',
+            trackId: track.id,
+            associatedTitle: track.title,
+            associatedArtist: track.interprete || track.beatmaker,
+          });
+        }
+      }
     });
 
     const files = Array.from(filesMap.values());
-    files.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    files.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     
     setLoading(false);
     return files;
@@ -106,7 +132,7 @@ export default function StoragePage() {
   const usagePercent = maxStorage > 0 ? Math.min(100, (totalUsed / maxStorage) * 100) : 0;
 
   const formatSize = (bytes: number) => {
-    if (bytes === 0) return "0 B";
+    if (!bytes || bytes === 0) return "--";
     const k = 1024;
     const sizes = ["B", "Ko", "Mo", "Go", "To"];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
@@ -222,7 +248,9 @@ export default function StoragePage() {
                                   )}
                               </td>
                               <td className="hidden md:table-cell px-6 py-4 text-right font-mono text-white">{formatSize(file.size)}</td>
-                              <td className="hidden md:table-cell px-6 py-4 text-right text-xs">{new Date(file.date).toLocaleDateString()}</td>
+                              <td className="hidden md:table-cell px-6 py-4 text-right text-xs">
+                                  {file.timestamp ? new Date(file.timestamp).toLocaleDateString() : file.date}
+                              </td>
                               <td className="px-4 md:px-6 py-4 text-right">
                                   <div className="relative flex items-center justify-end gap-2">
                                       {/* Actions visibles sur Desktop */}

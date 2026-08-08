@@ -130,8 +130,8 @@ export async function sendContactEmail(formData: FormData) {
   try {
     // 3. Envoi de l'email
     const data = await resend.emails.send({
-      from: 'Rawdio <onboarding@resend.dev>', // Email par défaut de Resend pour les tests
-      to: 'botellajvnis@gmail.com', // Ta boîte de réception
+      from: 'Rawdio <contact@rawdio.fr>',
+      to: 'contact@rawdio.fr', // Ou laissez botellajvnis@gmail.com si vous préférez
       subject: emailSubject,
       html: emailHtml,
       attachments: attachments,
@@ -140,5 +140,54 @@ export async function sendContactEmail(formData: FormData) {
     return { success: true, data };
   } catch (error) {
     return { success: false, error: 'Une erreur est survenue lors de l\'envoi.' };
+  }
+}
+
+export async function sendCollaborationInvite(
+  emailTo: string,
+  trackId: string,
+  trackTitle: string,
+  inviterName: string,
+  token: string
+) {
+  try {
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://rawdio.fr";
+    const inviteLink = `${appUrl}/invite?trackId=${trackId}&token=${token}&email=${encodeURIComponent(emailTo)}`;
+
+    const emailHtml = `<!DOCTYPE html>
+    <html>
+    <body style="background-color: #f5f5f7; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; margin: 0; padding: 40px 20px;">
+      <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 18px; border: 1px solid #e5e5ea; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+        <div style="padding: 30px 40px;">
+          <h1 style="font-size: 24px; font-weight: 700; color: #1d1d1f; margin: 0 0 20px 0;">Invitation à collaborer</h1>
+          <p style="font-size: 16px; color: #1d1d1f; line-height: 1.6; margin-bottom: 30px;">
+            Bonjour,<br><br>
+            <strong>${inviterName}</strong> vous a invité(e) à collaborer sur le morceau <strong>"${trackTitle}"</strong> sur Rawdio.
+          </p>
+          
+          <div style="text-align: center; margin-bottom: 30px;">
+            <a href="${inviteLink}" style="display: inline-block; background-color: #1d1d1f; color: #ffffff; font-weight: 600; font-size: 16px; text-decoration: none; padding: 14px 28px; border-radius: 12px;">Accepter l'invitation</a>
+          </div>
+          
+          <p style="font-size: 14px; color: #6e6e73; text-align: center; margin: 0;">
+            Si vous n'avez pas de compte Rawdio, vous pourrez en créer un après avoir cliqué sur le lien.
+          </p>
+        </div>
+      </div>
+      <p style="text-align: center; font-size: 12px; color: #86868b; margin-top: 20px;">L'équipe Rawdio</p>
+    </body>
+    </html>`;
+
+    const data = await resend.emails.send({
+      from: 'Rawdio <contact@rawdio.fr>',
+      to: emailTo,
+      subject: `[Rawdio] Invitation : ${trackTitle}`,
+      html: emailHtml,
+    });
+
+    return { success: true, data };
+  } catch (error) {
+    console.error("Erreur envoi invitation:", error);
+    return { success: false, error: 'Impossible d\'envoyer l\'invitation.' };
   }
 }

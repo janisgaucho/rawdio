@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from "@/components/auth/AuthContext";
-import { Home, UploadCloud, Users, Library, MicVocal, KeyboardMusic, SlidersVertical, Bug, SquarePen, Link2, HardDrive, User, CreditCard, MoreVertical, LogOut } from 'lucide-react';
+import { Home, UploadCloud, Users, Library, MicVocal, KeyboardMusic, SlidersVertical, Bug, SquarePen, Link2, HardDrive, User, CreditCard, MoreVertical, LogOut, Mail } from 'lucide-react';
 
 const pageTitles: { [key: string]: { title: string; icon: React.ReactNode } } = {
     '/': { title: 'Accueil', icon: <Home size={28} /> },
@@ -68,6 +68,9 @@ export default function Header() {
                                 </Link>
                                 <Link href="/storage" onClick={() => setIsUserMenuOpen(false)} className="w-full px-4 py-2.5 text-left text-sm text-gray-300 hover:text-white hover:bg-white/5 flex items-center gap-2 transition-colors">
                                     <HardDrive size={16} /> <span>Stockage</span>
+                                </Link>
+                                <Link href="/contact" onClick={() => setIsUserMenuOpen(false)} className="w-full px-4 py-2.5 text-left text-sm text-gray-300 hover:text-white hover:bg-white/5 flex items-center gap-2 transition-colors">
+                                    <Mail size={16} /> <span>Contact</span>
                                 </Link>
                                 <div className="h-px bg-[#222] my-1"></div>
                                 <button onClick={() => { logout(); setIsUserMenuOpen(false); }} className="w-full px-4 py-2.5 text-left text-sm text-red-400 hover:bg-red-500/10 flex items-center gap-2 transition-colors cursor-pointer">
