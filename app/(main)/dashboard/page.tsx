@@ -3,7 +3,7 @@
 import { useAudio, Track } from "@/components/audio/AudioContext";
 import TrackList from "@/components/library/TrackList";
 import UploadZone from "@/components/library/UploadZone";
-import { Heart } from "lucide-react";
+import { Heart, Users } from "lucide-react";
 
 interface DashboardProps {
   initialPlaylist: Track[];
@@ -11,11 +11,11 @@ interface DashboardProps {
 }
 
 function Dashboard({ initialPlaylist, initialFavorites }: DashboardProps) {
-  const { playlist } = useAudio();
+  const { playlist, sharedPlaylist } = useAudio();
   const favorites = playlist.filter((track: Track) => track.isFavorite);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 pb-6 pt-0 md:px-8 md:pb-8 md:pt-4">
+    <div className="w-full px-4 pb-6 pt-0 md:px-8 md:pb-8 md:pt-4">
       <UploadZone />
 
       {(favorites.length > 0 ? favorites : initialFavorites).length > 0 && (
@@ -32,10 +32,26 @@ function Dashboard({ initialPlaylist, initialFavorites }: DashboardProps) {
         </div>
       )}
 
-      <TrackList
-        title={<h2 className="text-lg font-bold text-white leading-none">Récents</h2>}
-        tracks={playlist.length > 0 ? playlist : initialPlaylist}
-      />
+      {(playlist.length > 0 || sharedPlaylist.length === 0) && (
+        <div className="mb-8">
+          <TrackList
+            title={<h2 className="text-lg font-bold text-white leading-none">Récents</h2>}
+            tracks={playlist.length > 0 ? playlist : initialPlaylist}
+          />
+        </div>
+      )}
+
+      {sharedPlaylist.length > 0 && (
+        <TrackList
+          title={
+            <>
+              <Users size={18} className="text-blue-500" />
+              <h2 className="text-lg font-bold text-white leading-none">Partagés avec vous</h2>
+            </>
+          }
+          tracks={sharedPlaylist}
+        />
+      )}
     </div>
   );
 }

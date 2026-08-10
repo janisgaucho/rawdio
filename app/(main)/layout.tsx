@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthContext";
-import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import AudioPlayer from "@/components/audio/Player";
 import { Menu, Home, UploadCloud, Users, Library, Link2, User, CreditCard, HardDrive, LogOut, MoreVertical, Bug, MicVocal, KeyboardMusic, SlidersVertical, SquarePen, PanelLeftClose } from 'lucide-react';
@@ -12,19 +11,19 @@ import Image from "next/image";
 import Link from "next/link";
 
 const pageTitles: { [key: string]: { title: string; icon: React.ReactNode } } = {
-    '/dashboard': { title: 'Accueil', icon: <Home size={28} /> },
-    '/upload': { title: 'Uploader un son', icon: <UploadCloud size={28} /> },
-    '/fanlink': { title: 'Fan Link', icon: <Link2 size={28} /> },
-    '/shared': { title: 'Partagés avec vous', icon: <Users size={28} /> },
-    '/library': { title: 'Bibliothèque', icon: <Library size={28} /> },
-    '/artists': { title: 'Artistes', icon: <MicVocal size={28} /> },
-    '/beatmakers': { title: 'Beatmakers', icon: <KeyboardMusic size={28} /> },
-    '/engineers': { title: 'Ingénieurs son', icon: <SlidersVertical size={28} /> },
-    '/storage': { title: 'Stockage', icon: <HardDrive size={28} /> },
-    '/account': { title: 'Mon Compte', icon: <User size={28} /> },
-    '/subscription': { title: 'Abonnement', icon: <CreditCard size={28} /> },
-    '/contact': { title: 'Contact', icon: <SquarePen size={28} /> },
-    '/legal': { title: 'Mentions légales', icon: null },
+  '/dashboard': { title: 'Accueil', icon: <Home size={28} /> },
+  '/upload': { title: 'Uploader un son', icon: <UploadCloud size={28} /> },
+  '/fanlink': { title: 'Fan Link', icon: <Link2 size={28} /> },
+  '/shared': { title: 'Partagés avec vous', icon: <Users size={28} /> },
+  '/library': { title: 'Bibliothèque', icon: <Library size={28} /> },
+  '/artists': { title: 'Artistes', icon: <MicVocal size={28} /> },
+  '/beatmakers': { title: 'Beatmakers', icon: <KeyboardMusic size={28} /> },
+  '/engineers': { title: 'Ingénieurs son', icon: <SlidersVertical size={28} /> },
+  '/storage': { title: 'Stockage', icon: <HardDrive size={28} /> },
+  '/account': { title: 'Mon Compte', icon: <User size={28} /> },
+  '/subscription': { title: 'Abonnement', icon: <CreditCard size={28} /> },
+  '/contact': { title: 'Contact', icon: <SquarePen size={28} /> },
+  '/legal': { title: 'Mentions légales', icon: null },
 };
 
 export default function MainAppLayout({
@@ -76,7 +75,7 @@ export default function MainAppLayout({
         <Link href="/contact?type=bug" className="w-full group flex items-center justify-center gap-2 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-3 py-3 text-xs font-medium text-yellow-300 transition-colors hover:bg-yellow-500/20 hover:border-yellow-500/50">
           <Bug size={14} /><span>Signaler un bug</span></Link>
       </div>
-      
+
       <div className="relative p-4 border-t border-[#222]">
         {isUserMenuOpen && (
           <>
@@ -150,17 +149,17 @@ export default function MainAppLayout({
         <Sidebar />
         <main className="flex-1 bg-black relative overflow-hidden w-full flex flex-col pt-20 md:pt-0">
           <div className="flex-1 overflow-y-auto pb-32">
-            <Header />
-            {children}
+            <div className="max-w-7xl mx-auto w-full h-full flex flex-col">
+              {children}
+            </div>
           </div>
+          {!isPlayerHidden && (
+            <div className="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 w-[95%] md:w-[70%] lg:w-1/2 md:min-w-[700px] max-w-4xl h-auto md:h-[72px] bg-[#0a0a0a]/90 backdrop-blur-xl z-50 border border-[#222] rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.8)] overflow-hidden transition-all duration-300">
+              <AudioPlayer />
+            </div>
+          )}
         </main>
       </div>
-
-      {!isPlayerHidden && (
-        <div className="fixed bottom-0 left-0 right-0 w-full h-auto md:h-20 bg-black z-50 border-t border-zinc-800">
-          <AudioPlayer />
-        </div>
-      )}
     </div>
   );
 }

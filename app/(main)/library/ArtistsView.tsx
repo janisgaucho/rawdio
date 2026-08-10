@@ -7,12 +7,14 @@ import { useAudio } from "@/components/audio/AudioContext";
 import { Music, Loader2 } from "lucide-react";
 
 export default function ArtistsView() {
-  const { playlist } = useAudio();
+  const { playlist, sharedPlaylist, isLibraryLoaded } = useAudio();
+  
+  const allTracks = useMemo(() => [...playlist, ...sharedPlaylist], [playlist, sharedPlaylist]);
 
   const artists = useMemo(() => {
     const artistMap = new Map<string, { name: string; coverUrl?: string | null; trackCount: number }>();
 
-    playlist.forEach(track => {
+    allTracks.forEach(track => {
       const contributors: string[] = [];
       if (track.interprete && track.interprete !== "-") contributors.push(track.interprete);
       if (track.auteur && track.auteur !== "-") contributors.push(track.auteur);
@@ -31,9 +33,9 @@ export default function ArtistsView() {
     });
 
     return Array.from(artistMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-  }, [playlist]);
+  }, [allTracks]);
 
-  if (playlist.length === 0) {
+  if (!isLibraryLoaded) {
     return <div className="text-center py-20 text-zinc-500"><Loader2 className="mx-auto animate-spin mb-4" />Analyse de votre bibliothèque...</div>;
   }
 

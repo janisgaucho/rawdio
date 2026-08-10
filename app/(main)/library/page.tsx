@@ -6,14 +6,14 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthContext";
 import { useAudio } from "@/components/audio/AudioContext";
-import { Loader2, Music, Play, Pause } from "lucide-react";
+import { Loader2, Music, Play, Pause, Users } from "lucide-react";
 import ArtistsView from "./ArtistsView";
 import BeatmakersView from "./BeatmakersView";
 import EngineersView from "./EngineersView";
 
 function LibraryContent() {
   const { user } = useAuth();
-  const { playlist, playTrack, currentTrack, isPlaying } = useAudio();
+  const { playlist, sharedPlaylist, playTrack, currentTrack, isPlaying, isLibraryLoaded } = useAudio();
   const searchParams = useSearchParams();
   const view = searchParams.get("view");
 
@@ -27,12 +27,15 @@ function LibraryContent() {
       return <EngineersView />;
     default:
       // Vue par défaut : la liste des morceaux
+      const allTracks = [...playlist, ...sharedPlaylist];
+      
       return (
         <div>
-          {playlist.length > 0 ? (
+          {allTracks.length > 0 ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
-              {playlist.map((track) => {
+              {allTracks.map((track) => {
                 const isThisTrackPlaying = currentTrack?.id === track.id && isPlaying;
+                const isShared = user && track.userId !== user.uid;
 
                 const handlePlayClick = (e: React.MouseEvent) => {
                   e.preventDefault(); // Empêche la navigation du Link parent
@@ -62,6 +65,16 @@ function LibraryContent() {
                             <Play size={24} fill="currentColor" className="ml-1" />}
                         </button>
                       </div>
+
+                      {/* Badge Morceau partagé */}
+                      {isShared && (
+                        <div 
+                          className="absolute top-2 left-2 z-30 bg-blue-500/80 backdrop-blur-md rounded-full p-1.5 shadow-lg"
+                          title="Morceau partagé avec vous"
+                        >
+                          <Users size={14} className="text-white" />
+                        </div>
+                      )}
                     </div>
                     <div className="mt-3">
                       <h3 className="font-bold text-white truncate">{track.title}</h3>
@@ -74,10 +87,14 @@ function LibraryContent() {
           ) : (
             <div className="text-center py-20">
               {user ? (
-                <>
-                  <Loader2 className="mx-auto animate-spin text-zinc-500 mb-4" size={32} />
-                  <p className="text-zinc-500">Chargement de votre bibliothèque...</p>
-                </>
+                !isLibraryLoaded ? (
+                  <>
+                    <Loader2 className="mx-auto animate-spin text-zinc-500 mb-4" size={32} />
+                    <p className="text-zinc-500">Chargement de votre bibliothèque...</p>
+                  </>
+                ) : (
+                  <p className="text-zinc-500">Votre bibliothèque est vide. Uploadez votre premier morceau !</p>
+                )
               ) : (
                 <p className="text-zinc-500">Connectez-vous pour voir votre bibliothèque.</p>
               )}

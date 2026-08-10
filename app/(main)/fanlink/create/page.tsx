@@ -56,16 +56,29 @@ function FanlinkCreateForm() {
 
   // Auto-génération du slug à partir du titre
   useEffect(() => {
-    if (initialTitle && !slug) {
-      const generatedSlug = initialTitle
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "") // Enlève les accents
-        .replace(/[^a-z0-9]+/g, "-") // Remplace tout ce qui n'est pas alphanumérique par des tirets
-        .replace(/(^-|-$)+/g, ""); // Nettoie les tirets au début et à la fin
-      setSlug(generatedSlug);
-    }
-  }, [initialTitle, slug]); // On ajoute slug pour éviter de l'écraser
+    const generateUniqueSlug = async () => {
+      if (initialTitle && !slug && !isEditMode) {
+        const baseSlug = initialTitle
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "") // Enlève les accents
+          .replace(/[^a-z0-9]+/g, "-") // Remplace tout ce qui n'est pas alphanumérique par des tirets
+          .replace(/(^-|-$)+/g, ""); // Nettoie les tirets au début et à la fin
+        
+        let uniqueSlug = baseSlug;
+        let counter = 1;
+        while (true) {
+          const snap = await getDoc(doc(db, "fanlinks", uniqueSlug));
+          if (!snap.exists()) break;
+          uniqueSlug = `${baseSlug}-${counter}`;
+          counter++;
+        }
+        setSlug(uniqueSlug);
+      }
+    };
+    generateUniqueSlug();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTitle, isEditMode]);
 
   // Pré-remplir la bonne plateforme en fonction du lien d'origine
   useEffect(() => {
@@ -148,6 +161,15 @@ const handleSubmit = async (e: React.FormEvent) => {
     }
 
     try {
+      // Vérification de l'existence du slug en mode création
+      if (!isEditMode) {
+        const slugSnap = await getDoc(doc(db, "fanlinks", slug));
+        if (slugSnap.exists()) {
+          setError("Ce lien personnalisé (slug) est déjà utilisé. Modifiez-le pour qu'il soit unique.");
+          setIsSubmitting(false);
+          return;
+        }
+      }
       // 1. On prépare exactement l'objet de données
       const links: { [key: string]: string } = {
         spotify: spotifyUrl,

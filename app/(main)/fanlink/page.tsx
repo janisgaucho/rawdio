@@ -6,12 +6,12 @@ import { Plus, Link as LinkIcon, MoreVertical, BarChart2, ListMusic, ExternalLin
 import CreateFanLinkModal from '@/components/fanlink/CreateFanLinkModal';
 import { useAuth } from '@/components/auth/AuthContext';
 import { db, auth } from '@/lib/firebase';
-import { collection, query, where, onSnapshot, doc, updateDoc } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 
 type FanLink = {
   id: string;
   status: 'live' | 'paused' | 'draft' | 'archived';
-  title: string; 
+  title: string;
   slug: string;
   url: string;
   views: number;
@@ -81,9 +81,15 @@ export default function FanLinkPage() {
     };
   }, [openMenuId]);
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (window.confirm("Êtes-vous sûr de vouloir supprimer ce Fanlink ? Cette action est irréversible.")) {
-      console.log("Suppression du lien :", id);
+      try {
+        await deleteDoc(doc(db, "fanlinks", id));
+        setOpenMenuId(null);
+      } catch (error) {
+        console.error("Erreur lors de la suppression :", error);
+        alert("Une erreur est survenue lors de la suppression.");
+      }
     }
   };
 
@@ -104,15 +110,9 @@ export default function FanLinkPage() {
       alert("Impossible de changer le statut. Veuillez réessayer.");
     }
   };
-  
+
   return (
     <div className="p-8 text-white">
-      <div className="flex justify-between items-start mb-8">
-        <div>
-          <h2 className="text-2xl font-bold">Dashboard</h2>
-          <p className="text-zinc-400 mt-2">Gérez et suivez la performance de vos Fan Link.</p>
-        </div>
-      </div>
 
       <div className="bg-[#0a0a0a] border border-[#222] rounded-xl">
         {fanLinks.length > 0 ? (
@@ -147,20 +147,20 @@ export default function FanLinkPage() {
                 <div className="col-span-5 md:col-span-5 font-medium text-white truncate">{link.title}</div>
                 <div className="hidden md:flex col-span-4 text-zinc-400 font-mono text-sm items-center gap-3">
                   <span className="truncate">{link.url || `rawdio.fr/${link.slug}`}</span>
-                  <button 
+                  <button
                     onClick={() => handleCopy(`https://${link.url || `rawdio.fr/${link.slug}`}`, link.id)}
                     className="text-zinc-500 hover:text-white transition-colors"
                     title="Copier le lien"
                   >
-                    {copiedUrlId === link.id 
-                      ? <Check size={14} className="text-green-500" /> 
+                    {copiedUrlId === link.id
+                      ? <Check size={14} className="text-green-500" />
                       : <Copy size={14} />
                     }
                   </button>
                 </div>
                 <div className="hidden md:block col-span-1 text-right font-mono text-sm text-zinc-300">{(link.views || 0).toLocaleString('fr-FR')}</div>
                 <div className="relative col-span-1 md:col-span-1 flex justify-end">
-                  <button 
+                  <button
                     onClick={() => setOpenMenuId(openMenuId === link.id ? null : link.id)}
                     /* AJOUT ICI : cursor-pointer */
                     className="p-2 text-zinc-500 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
@@ -184,17 +184,17 @@ export default function FanLinkPage() {
                         <Edit2 size={14} />
                         Éditer
                       </Link>
-                      <Link 
-                        href={`/${link.slug}`} 
-                        target="_blank" 
+                      <Link
+                        href={`/${link.slug}`}
+                        target="_blank"
                         /* AJOUT ICI : cursor-pointer */
                         className="flex items-center gap-2 w-full text-left px-3 py-1.5 text-sm text-zinc-300 hover:bg-white/5 cursor-pointer"
                       >
                         <ExternalLink size={14} />
                         Consulter
                       </Link>
-                      <button 
-                        onClick={() => handleDelete(link.id)} 
+                      <button
+                        onClick={() => handleDelete(link.id)}
                         /* AJOUT ICI : cursor-pointer */
                         className="flex items-center gap-2 w-full text-left px-3 py-1.5 text-sm text-red-400 hover:bg-white/5 cursor-pointer"
                       >
@@ -218,7 +218,7 @@ export default function FanLinkPage() {
 
       {/* Bouton "Créer un lien" déplacé en bas */}
       <div className="mt-8 flex justify-center">
-        <button 
+        <button
           onClick={() => setIsModalOpen(true)}
           className="flex items-center gap-2 px-5 py-3 bg-white text-black font-semibold rounded-lg hover:bg-zinc-200 transition-colors cursor-pointer"
         >
@@ -227,7 +227,7 @@ export default function FanLinkPage() {
         </button>
       </div>
 
-      <CreateFanLinkModal 
+      <CreateFanLinkModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       />

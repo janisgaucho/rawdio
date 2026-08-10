@@ -6,7 +6,7 @@ import { Play, Pause, Volume2, VolumeX, SkipBack, SkipForward, Repeat, Shuffle, 
 import { useAudio } from "./AudioContext";
 import Link from "next/link";
 
-export default function Player() {
+export default function Player({ minimal = false }: { minimal?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wavesurfer = useRef<WaveSurfer | null>(null);
   const [volume, setVolume] = useState(1);
@@ -156,39 +156,59 @@ export default function Player() {
     <div className="w-full h-full flex flex-col md:flex-row md:items-center justify-between px-2 py-3 md:py-0 md:px-6 md:gap-4">
 
       {/* --- WAVEFORM (Visible partout : En haut sur mobile, au milieu sur desktop) --- */}
-      <div
-        ref={containerRef}
-        className={`hidden md:block w-full md:flex-1 order-1 md:order-2 opacity-80 hover:opacity-100 transition-all duration-300 cursor-pointer overflow-hidden px-4 md:px-0 ${currentTrack ? 'h-10 mt-1 mb-2' : 'h-0'} md:h-12 md:mt-0 md:mb-0`}
-      />
+      <div className={`relative hidden md:flex items-center w-full md:flex-1 order-1 md:order-2 px-4 md:px-0 h-10 mt-1 mb-2 md:h-12 md:mt-0 md:mb-0`}>
+        {!currentTrack && (
+          <div className="absolute inset-y-0 left-0 right-0 flex items-center gap-[3px] overflow-hidden pointer-events-none opacity-40 px-4 md:px-0">
+            {[
+              15, 20, 18, 45, 80, 95, 75, 40, 25, 30, 25, 20, 85, 100, 60, 35, 25, 30, 45, 30,
+              15, 20, 90, 85, 45, 25, 20, 40, 80, 95, 70, 35, 20, 25, 15, 18, 95, 100, 55, 30,
+              25, 40, 60, 45, 20, 15, 95, 80, 40, 25, 20, 45, 85, 95, 65, 30, 20, 25, 20, 15,
+              100, 95, 50, 25, 20, 35, 65, 45, 20, 15, 90, 80, 45, 25, 20, 50, 85, 95, 60, 30,
+              25, 30, 25, 20, 95, 100, 65, 35, 25, 45, 70, 50, 25, 15, 90, 85, 40, 25, 20, 55,
+              85, 95, 60, 35, 20, 25, 20, 15, 100, 95, 55, 30, 25, 40, 65, 50, 25, 18, 90, 85,
+              45, 30, 20, 50, 85, 95, 70, 35, 25, 30, 25, 20, 95, 100, 60, 30, 20, 40, 60, 45,
+              20, 15, 95, 80, 45, 25, 20, 50, 80, 95, 65, 35, 25, 30, 25, 20, 15, 20, 18, 15
+            ].map((height, i) => (
+              <div key={i} className="w-[3px] bg-[#525252] rounded-full shrink-0" style={{ height: `${height}%` }} />
+            ))}
+          </div>
+        )}
+        <div
+          ref={containerRef}
+          className={`w-full h-full opacity-80 hover:opacity-100 transition-all duration-300 cursor-pointer overflow-hidden ${!currentTrack ? 'invisible' : 'visible'}`}
+        />
+      </div>
 
       {/* --- BLOC MOBILE --- */}
       <div className="w-full flex items-center justify-between md:hidden order-2 px-1 gap-4">
-        <div className="flex items-center gap-3 overflow-hidden">
-          <div className="w-10 h-10 rounded-md bg-zinc-800 flex-shrink-0 flex items-center justify-center overflow-hidden">
-            {currentTrack?.coverUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={currentTrack.coverUrl} alt={currentTrack.title} className="w-full h-full object-cover" />
-            ) : (
-              <Music size={20} className="text-zinc-500" />
-            )}
-          </div>
-          <div className="flex flex-col overflow-hidden min-w-0">
-            <span className="text-sm font-bold truncate text-white pr-2">
-              {currentTrack ? (
-                <Link href={`/track/${currentTrack.id}`} className="hover:underline hover:text-zinc-200 transition-colors cursor-pointer">
-                  {currentTrack.title}
-                </Link>
+        {!minimal && (
+          <div className="flex items-center gap-3 overflow-hidden">
+            <div className="w-10 h-10 rounded-md bg-zinc-800 flex-shrink-0 flex items-center justify-center overflow-hidden">
+              {currentTrack?.coverUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={currentTrack.coverUrl} alt={currentTrack.title} className="w-full h-full object-cover" />
               ) : (
-                "Aucune lecture"
+                <Music size={20} className="text-zinc-500" />
               )}
-            </span>
-            <span className="text-xs text-gray-400 truncate">
-              {currentTrack
-                ? ((currentTrack.interprete && currentTrack.interprete !== '-') || (currentTrack.beatmaker && currentTrack.beatmaker !== '-')) ? (currentTrack.interprete || currentTrack.beatmaker) : "Artiste inconnu"
-                : "Sélectionne une piste"}
-            </span>
+            </div>
+            <div className="flex flex-col overflow-hidden min-w-0">
+              <span className="text-sm font-bold truncate text-white pr-2">
+                {currentTrack ? (
+                  <Link href={`/track/${currentTrack.id}`} className="hover:underline hover:text-zinc-200 transition-colors cursor-pointer">
+                    {currentTrack.title}
+                  </Link>
+                ) : (
+                  "Aucune lecture"
+                )}
+              </span>
+              <span className="text-xs text-gray-400 truncate">
+                {currentTrack
+                  ? ((currentTrack.interprete && currentTrack.interprete !== '-') || (currentTrack.beatmaker && currentTrack.beatmaker !== '-')) ? (currentTrack.interprete || currentTrack.beatmaker) : "Artiste inconnu"
+                  : "Sélectionne une piste"}
+              </span>
+            </div>
           </div>
-        </div>
+        )}
         <button
           onClick={togglePlay}
           disabled={!currentTrack}
@@ -199,27 +219,31 @@ export default function Player() {
       </div>
 
       {/* --- BLOC DESKTOP --- */}
-      <div className="hidden md:flex items-center gap-4 min-w-max order-1 md:order-1">
-        {/* Cover Desktop */}
-        <div className="w-14 h-14 bg-zinc-800 rounded-md shrink-0 flex items-center justify-center overflow-hidden">
-          {currentTrack?.coverUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={currentTrack.coverUrl} alt={currentTrack.title} className="w-full h-full object-cover" />
-          ) : <Music size={28} className="text-zinc-500" />}
-        </div>
-        {/* Infos Desktop */}
-        <div className="flex flex-col justify-center overflow-hidden w-32 xl:w-48 border-r">
-          <span className="text-sm font-bold text-white truncate">
-            {currentTrack ? (
-              <Link href={`/track/${currentTrack.id}`} className="hover:underline hover:text-zinc-200 transition-colors cursor-pointer">
-                {currentTrack.title}
-              </Link>
-            ) : (
-              "Aucune lecture"
-            )}
-          </span>
-          <span className="text-xs text-gray-400 truncate">{error ? <span className="text-red-400 flex items-center gap-1"><AlertCircle size={12} /> {error}</span> : (currentTrack ? (currentTrack.interprete || currentTrack.beatmaker) : "Sélectionne une piste")}</span>
-        </div>
+      <div className={`hidden md:flex items-center gap-4 min-w-max order-1 md:order-1 ${minimal ? 'w-auto' : ''}`}>
+        {!minimal && (
+          <>
+            {/* Cover Desktop */}
+            <div className="w-14 h-14 bg-zinc-800 rounded-md shrink-0 flex items-center justify-center overflow-hidden">
+              {currentTrack?.coverUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={currentTrack.coverUrl} alt={currentTrack.title} className="w-full h-full object-cover" />
+              ) : <Music size={28} className="text-zinc-500" />}
+            </div>
+            {/* Infos Desktop */}
+            <div className="flex flex-col justify-center overflow-hidden w-32 xl:w-48 border-r border-white/5">
+              <span className="text-sm font-bold text-white truncate pr-2">
+                {currentTrack ? (
+                  <Link href={`/track/${currentTrack.id}`} className="hover:underline hover:text-zinc-200 transition-colors cursor-pointer">
+                    {currentTrack.title}
+                  </Link>
+                ) : (
+                  "Aucune lecture"
+                )}
+              </span>
+              <span className="text-xs text-gray-400 truncate pr-2">{error ? <span className="text-red-400 flex items-center gap-1"><AlertCircle size={12} /> {error}</span> : (currentTrack ? (currentTrack.interprete || currentTrack.beatmaker) : "Sélectionne une piste")}</span>
+            </div>
+          </>
+        )}
         {/* Contrôles Desktop */}
         <div className="flex items-center gap-3 mx-4">
           <button onClick={() => setIsShuffle(!isShuffle)} className={`cursor-pointer hover:text-white transition ${isShuffle ? 'text-green-400' : 'text-zinc-600'}`} title="Aléatoire"><Shuffle size={16} /></button>

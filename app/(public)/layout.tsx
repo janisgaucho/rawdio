@@ -3,15 +3,19 @@
 import React from 'react';
 import Footer from '@/components/Footer';
 import PublicHeader from '@/components/PublicHeader';
+import { usePathname } from 'next/navigation';
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="min-h-screen bg-[#0a0a0c] text-zinc-100 font-sans selection:bg-zinc-800 selection:text-white">
-      <PublicHeader />
-      {children}
+  const pathname = usePathname();
+  const isPublicSharePage = pathname?.startsWith('/p/');
 
-      {/* Le Footer commun reste ici */}
-      <Footer />
+  return (
+    <div className="min-h-screen bg-[#0a0a0c] text-zinc-100 font-sans selection:bg-zinc-800 selection:text-white flex flex-col">
+      {!isPublicSharePage && <PublicHeader />}
+      <div className="flex-1">
+        {children}
+      </div>
+      {!isPublicSharePage && <Footer />}
     </div>
   );
 }

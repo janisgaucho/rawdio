@@ -10,7 +10,18 @@ export default function ContactContent() {
   const [formType, setFormType] = useState<'general' | 'bug'>('general');
   const [isPending, setIsPending] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isValid, setIsValid] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+
+  const checkFormValidity = () => {
+    if (formRef.current) {
+      setIsValid(formRef.current.checkValidity());
+    }
+  };
+
+  useEffect(() => {
+    checkFormValidity();
+  }, [formType]);
 
   useEffect(() => {
     const type = searchParams.get('type');
@@ -21,15 +32,15 @@ export default function ContactContent() {
 
   const handleSubmit = async (formData: FormData) => {
     setIsPending(true);
-    formData.append('type', formType); 
-    
+    formData.append('type', formType);
+
     // Ajout des données techniques UNIQUEMENT si c'est un bug
     if (formType === 'bug') {
       formData.append('userAgent', navigator.userAgent);
       formData.append('screenResolution', `${window.innerWidth}x${window.innerHeight}`);
       formData.append('language', navigator.language);
     }
-    
+
     const result = await sendContactEmail(formData);
 
     setIsPending(false);
@@ -46,7 +57,7 @@ export default function ContactContent() {
   return (
     <div className="w-full">
       <main className="max-w-2xl mx-auto px-6 py-8 w-full">
-        
+
         {/* Titre de la page */}
         <div className="hidden md:block mb-12">
           <h1 className="text-4xl font-black tracking-tight text-white mb-4">Contact</h1>
@@ -59,22 +70,20 @@ export default function ContactContent() {
         <div className="flex p-1 bg-zinc-900/50 border border-zinc-800 rounded-xl mb-8">
           <button
             onClick={() => setFormType('general')}
-            className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg text-sm font-semibold transition-all duration-200 ${
-              formType === 'general' 
-                ? 'bg-zinc-800 text-white shadow-sm' 
-                : 'text-zinc-500 hover:text-zinc-300'
-            }`}
+            className={`cursor-pointer flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg text-sm font-semibold transition-all duration-200 ${formType === 'general'
+              ? 'bg-zinc-800 text-white shadow-sm'
+              : 'text-zinc-500 hover:text-zinc-300'
+              }`}
           >
             <MessageSquare className="w-4 h-4" />
             Contact
           </button>
           <button
             onClick={() => setFormType('bug')}
-            className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg text-sm font-semibold transition-all duration-200 ${
-              formType === 'bug' 
-                ? 'bg-zinc-800 text-white shadow-sm' 
-                : 'text-zinc-500 hover:text-zinc-300'
-            }`}
+            className={`cursor-pointer flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg text-sm font-semibold transition-all duration-200 ${formType === 'bug'
+              ? 'bg-zinc-800 text-white shadow-sm'
+              : 'text-zinc-500 hover:text-zinc-300'
+              }`}
           >
             <Bug className="w-4 h-4" />
             Signaler un bug
@@ -82,26 +91,28 @@ export default function ContactContent() {
         </div>
 
         {/* Formulaire */}
-        <form ref={formRef} action={handleSubmit} className="space-y-6">
-          
+        <form ref={formRef} action={handleSubmit} onChange={checkFormValidity} className="space-y-6">
+
           {/* Champs communs (Nom & Email) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6">
             <div className="flex flex-col gap-2">
               <label htmlFor="firstname" className="text-sm font-medium text-zinc-300">Prénom</label>
-              <input 
+              <input
                 name="firstname"
-                type="text" 
-                id="firstname" 
+                type="text"
+                id="firstname"
+                required
                 className="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-600 transition-colors"
                 placeholder="Votre prénom"
               />
             </div>
             <div className="flex flex-col gap-2">
               <label htmlFor="lastname" className="text-sm font-medium text-zinc-300">Nom</label>
-              <input 
+              <input
                 name="lastname"
-                type="text" 
-                id="lastname" 
+                type="text"
+                id="lastname"
+                required
                 className="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-600 transition-colors"
                 placeholder="Votre nom de famille"
               />
@@ -111,10 +122,11 @@ export default function ContactContent() {
           {/* Champ Email (maintenant commun) */}
           <div className="flex flex-col gap-2">
             <label htmlFor="email" className="text-sm font-medium text-zinc-300">Adresse Email</label>
-            <input 
+            <input
               name="email"
-              type="email" 
-              id="email" 
+              type="email"
+              id="email"
+              required
               className="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-600 transition-colors"
               placeholder="vous@exemple.com"
             />
@@ -126,11 +138,11 @@ export default function ContactContent() {
               <label htmlFor="subject" className="text-sm font-medium text-zinc-300">
                 Sujet de votre message
               </label>
-              
+
               <div className="relative">
-                <select 
-                  name="subject" 
-                  id="subject" 
+                <select
+                  name="subject"
+                  id="subject"
                   required
                   defaultValue=""
                   className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-white appearance-none pr-10 focus:outline-none focus:ring-2 focus:ring-zinc-700 transition-all"
@@ -151,26 +163,29 @@ export default function ContactContent() {
           {formType === 'bug' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
               <div className="flex flex-col gap-2">
-                <label htmlFor="url" className="text-sm font-medium text-zinc-300">URL de la page concernée (Optionnel)</label>
-                <input 
+                <label htmlFor="url" className="text-sm font-medium text-zinc-300">URL de la page concernée</label>
+                <input
                   name="url"
-                  type="url" 
-                  id="url" 
+                  type="url"
+                  id="url"
+                  required
                   className="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-600 transition-colors"
                   placeholder="https://rawdio.com/..."
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-zinc-300">Capture d'écran (Optionnel)</label>
+                <label className="text-sm font-medium text-zinc-300">Capture d'écran</label>
                 <div className="relative w-full">
-                  <input 
+                  <input
                     name="screenshot"
-                    type="file" 
-                    id="screenshot" 
+                    type="file"
+                    id="screenshot"
                     accept="image/*"
+                    required
+                    onChange={checkFormValidity}
                     className="hidden"
                   />
-                  <label 
+                  <label
                     htmlFor="screenshot"
                     className="flex items-center justify-center gap-2 w-full bg-zinc-900/30 border border-dashed border-zinc-700 hover:border-zinc-500 rounded-xl px-4 py-6 text-zinc-400 hover:text-zinc-300 cursor-pointer transition-colors"
                   >
@@ -187,22 +202,23 @@ export default function ContactContent() {
             <label htmlFor="message" className="text-sm font-medium text-zinc-300">
               {formType === 'general' ? 'Votre message' : 'Description du problème / Étapes pour le reproduire'}
             </label>
-            <textarea 
+            <textarea
               name="message"
-              id="message" 
+              id="message"
               rows={6}
+              required
               className="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-600 transition-colors resize-none"
               placeholder={formType === 'general' ? "Détaillez votre demande ici..." : "Expliquez ce qu'il s'est passé, ce que vous essayiez de faire, et le résultat obtenu..."}
             ></textarea>
           </div>
 
           {/* Bouton de soumission */}
-          <button 
+          <button
             type="submit"
-            disabled={isPending}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 font-semibold rounded-xl transition-all duration-200 mt-4 disabled:opacity-70 disabled:cursor-not-allowed
-              bg-white text-black hover:bg-zinc-200
-            "
+            disabled={isPending || !isValid}
+            className={`w-full flex items-center justify-center gap-2 py-3 px-4 font-semibold rounded-xl transition-all duration-200 mt-4 
+              ${(!isValid || isPending) ? 'opacity-50 cursor-not-allowed bg-zinc-800 text-zinc-400' : 'cursor-pointer bg-white text-black hover:bg-zinc-200'}
+            `}
           >
             {isPending ? (
               <><Loader2 className="w-4 h-4 animate-spin" /> Envoi en cours...</>

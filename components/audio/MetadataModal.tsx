@@ -195,10 +195,8 @@ export default function MetadataModal({
     if (!isOpen) return null;
 
     return (
-        // 1. OVERLAY : Fond noir très léger pour laisser voir le site derrière + flou
         <div
             className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm transition-all"
-            onClick={onClose}
         >
 
             {/* 2. CARD GLASSMORPHISM : C'est ici que la magie opère */}

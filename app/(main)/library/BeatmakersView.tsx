@@ -5,22 +5,31 @@ import { useAudio } from "@/components/audio/AudioContext";
 import { Music2, Loader2 } from "lucide-react";
 
 export default function BeatmakersView() {
-  const { playlist } = useAudio();
+  const { playlist, sharedPlaylist, isLibraryLoaded } = useAudio();
+  
+  const allTracks = useMemo(() => [...playlist, ...sharedPlaylist], [playlist, sharedPlaylist]);
 
   const beatmakers = useMemo(() => {
-    const beatmakerSet = new Set<string>();
-    playlist.forEach(track => {
+    const map = new Map<string, { name: string; trackCount: number }>();
+    allTracks.forEach(track => {
       if (track.beatmaker && track.beatmaker !== '-') {
         track.beatmaker.split(',').forEach(name => {
           const trimmedName = name.trim();
-          if (trimmedName) beatmakerSet.add(trimmedName);
+          if (trimmedName) {
+            const existing = map.get(trimmedName);
+            if (existing) {
+              existing.trackCount++;
+            } else {
+              map.set(trimmedName, { name: trimmedName, trackCount: 1 });
+            }
+          }
         });
       }
     });
-    return Array.from(beatmakerSet).sort();
-  }, [playlist]);
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }, [allTracks]);
 
-  if (playlist.length === 0) {
+  if (!isLibraryLoaded) {
     return <div className="text-center py-20 text-zinc-500"><Loader2 className="mx-auto animate-spin mb-4" />Analyse de votre bibliothèque...</div>;
   }
 
@@ -29,11 +38,18 @@ export default function BeatmakersView() {
   }
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-      {beatmakers.map((name) => (
-        <div key={name} className="group cursor-pointer bg-[#111] border border-white/10 rounded-xl p-4 flex items-center gap-4 hover:bg-white/5 transition-colors">
-          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center"><Music2 size={24} /></div>
-          <div><h3 className="font-bold text-white truncate">{name}</h3></div>
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
+      {beatmakers.map((bm) => (
+        <div key={bm.name} className="group cursor-pointer">
+          <div className="relative aspect-square rounded-full overflow-hidden bg-[#111] border border-white/5 shadow-lg transition-all duration-300 ease-in-out group-hover:shadow-2xl group-hover:border-white/10 group-hover:scale-105">
+            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-500 to-indigo-600">
+              <Music2 size={48} className="text-white/20" />
+            </div>
+          </div>
+          <div className="mt-4 text-center">
+            <h3 className="font-bold text-white truncate">{bm.name}</h3>
+            <p className="text-sm text-zinc-400">{bm.trackCount} morceau{bm.trackCount > 1 ? 'x' : ''}</p>
+          </div>
         </div>
       ))}
     </div>

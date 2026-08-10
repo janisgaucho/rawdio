@@ -65,6 +65,7 @@ type AudioContextType = {
   currentTrack: Track | null;
   playlist: Track[];
   sharedPlaylist: Track[];
+  isLibraryLoaded: boolean;
   isPlaying: boolean;
   isUploading: boolean;
   playTrack: (track: Track) => void;
@@ -88,6 +89,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const [currentTrack, setCurrentTrack] = useState<Track | null>(null);
   const [playlist, setPlaylist] = useState<Track[]>([]);
   const [sharedPlaylist, setSharedPlaylist] = useState<Track[]>([]);
+  const [isLibraryLoaded, setIsLibraryLoaded] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [storageUsed, setStorageUsed] = useState(0);
@@ -141,6 +143,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     if (!user) {
       setPlaylist([]);
       setSharedPlaylist([]);
+      setIsLibraryLoaded(false);
       return;
     }
 
@@ -179,6 +182,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         return acc + trackVersionsSize;
       }, 0);
       setStorageUsed(totalBytes);
+      setIsLibraryLoaded(true);
 
     }, (error: any) => {
       console.error("Erreur récupération playlist:", error);
@@ -572,7 +576,27 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AudioContext.Provider value={{ currentTrack, playlist, sharedPlaylist, isPlaying, setIsPlaying, isUploading, playTrack, uploadTrack, deleteTrack, editTrack, uploadVersion, addComment, restoreVersion, toggleFavorite, finalizeUpload, storageUsed, userPlan, wavesurferRef }}>
+    <AudioContext.Provider value={{ 
+      currentTrack, 
+      playlist, 
+      sharedPlaylist, 
+      isLibraryLoaded,
+      isPlaying, 
+      setIsPlaying, 
+      isUploading, 
+      playTrack, 
+      uploadTrack, 
+      deleteTrack, 
+      editTrack, 
+      uploadVersion, 
+      addComment, 
+      restoreVersion, 
+      toggleFavorite, 
+      finalizeUpload, 
+      storageUsed, 
+      userPlan, 
+      wavesurferRef 
+    }}>
       {children}
       
       {/* LA MODALE EST RENDUE ICI, GLOBALEMENT */}

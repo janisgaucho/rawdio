@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAudio, Track, TrackVersion } from "@/components/audio/AudioContext";
-import { Play, Pause, Calendar, Music, Disc, Mic2, Sliders, Activity, Edit2, Edit3, Trash2, History, Upload, Loader2, MessageSquare, Send, Check, X, AlignLeft, Clock, User, Share2, Wand2, ChevronDown, FileAudio, HardDrive, Sparkles } from "lucide-react";
+import { Play, Pause, Calendar, Music, Disc, Mic2, Sliders, Activity, Edit2, Edit3, Trash2, History, Upload, Loader2, MessageSquare, Send, Check, X, AlignLeft, Clock, User, UsersRound, Wand2, ChevronDown, FileAudio, HardDrive, Sparkles, Globe } from "lucide-react";
 import { doc, onSnapshot, updateDoc, collection, query, where, getDocs, limit, getDoc, setDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { getAuth, onAuthStateChanged, User as FirebaseUser } from "firebase/auth";
 import { db } from "@/lib/firebase";
@@ -119,7 +119,7 @@ export default function TrackPage() {
 
     const handleDeleteVersion = async (versionId: string) => {
         if (!track || !user) return;
-        
+
         const version = track.versions?.find(v => v.id === versionId);
         if (!version) return;
 
@@ -131,7 +131,7 @@ export default function TrackPage() {
         if (confirm(`Êtes-vous sûr de vouloir supprimer la version "${version.name}" ?`)) {
             try {
                 const updatedVersions = track.versions?.filter(v => v.id !== versionId) || [];
-                
+
                 await updateDoc(doc(db, "tracks", track.id), {
                     versions: updatedVersions
                 });
@@ -331,11 +331,11 @@ export default function TrackPage() {
         try {
             // Générer un token unique
             const token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-            
+
             // Envoyer l'email via Server Action
             const { sendCollaborationInvite } = await import("@/app/(main)/actions/sendEmail");
             const res = await sendCollaborationInvite(emailToAdd, track.id, track.title, user?.displayName || "Un utilisateur", token);
-            
+
             if (!res.success) {
                 alert("Erreur lors de l'envoi de l'email.");
                 return;
@@ -427,6 +427,13 @@ export default function TrackPage() {
 
     const isCurrentTrackPlaying = currentTrack?.id === track?.id && isPlaying;
 
+    const handleCopyPublicLink = () => {
+        if (!track) return;
+        const publicUrl = `${window.location.origin}/p/${track.id}`;
+        navigator.clipboard.writeText(publicUrl);
+        alert("Lien de partage public copié dans le presse-papier !");
+    };
+
     return (
         <div className="w-full p-8 pb-40 text-white max-w-7xl mx-auto space-y-12">
             {/* Section En-tête : Cover à gauche, Titre/Artiste et Boutons à droite */}
@@ -464,7 +471,7 @@ export default function TrackPage() {
 
                 {/* Colonne de droite : Titre, Artiste & les 3 boutons en dessous */}
                 <div className="flex flex-col justify-between flex-grow text-center md:text-left z-10 w-full min-w-0 py-2 self-stretch">
-                    <div className="space-y-3 mt-auto mb-6">
+                    <div className="space-y-3 mb-6">
                         <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-none text-white truncate w-full drop-shadow-md">
                             {track.title}
                         </h1>
@@ -486,18 +493,16 @@ export default function TrackPage() {
                             onClick={() => setIsShareModalOpen(true)}
                             className="px-5 py-2.5 bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl text-sm text-white font-semibold flex items-center gap-2 transition-all hover:border-white/25 shadow-md cursor-pointer"
                         >
-                            <Share2 size={16} className="text-zinc-300" />
+                            <UsersRound size={16} className="text-zinc-300" />
                             <span>Collaborateurs</span>
                         </button>
-                        {track.userId === user?.uid && (
-                            <button
-                                onClick={handleDelete}
-                                className="px-5 py-2.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-xl text-sm text-red-400 font-semibold flex items-center gap-2 transition-colors shadow-md cursor-pointer"
-                            >
-                                <Trash2 size={16} />
-                                <span>Supprimer le morceau</span>
-                            </button>
-                        )}
+                        <button
+                            onClick={handleCopyPublicLink}
+                            className="px-5 py-2.5 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 rounded-xl text-sm text-blue-400 font-semibold flex items-center gap-2 transition-all hover:border-blue-500/30 shadow-md cursor-pointer"
+                        >
+                            <Globe size={16} />
+                            <span>Partage public</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -854,6 +859,19 @@ export default function TrackPage() {
                         </div>
                     </div>
                 </div>
+
+                {/* Zone dangereuse - Suppression (tout en bas) */}
+                {track.userId === user?.uid && (
+                    <div className="mt-16 flex justify-center w-full">
+                        <button
+                            onClick={handleDelete}
+                            className="px-6 py-3 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-xl text-sm text-red-400 font-semibold flex items-center gap-2 transition-colors shadow-md cursor-pointer"
+                        >
+                            <Trash2 size={18} />
+                            <span>Supprimer le morceau définitivement</span>
+                        </button>
+                    </div>
+                )}
             </div>
 
             {/* Share Modal */}
