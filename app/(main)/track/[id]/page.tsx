@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAudio, Track, TrackVersion } from "@/components/audio/AudioContext";
-import { Play, Pause, Calendar, Music, Disc, Mic2, Sliders, Activity, Edit2, Edit3, Trash2, History, Upload, Loader2, MessageSquare, Send, Check, X, AlignLeft, Clock, User, UsersRound, Wand2, ChevronDown, FileAudio, HardDrive, Sparkles, Globe } from "lucide-react";
+import { Play, Pause, Calendar, Music, Disc, Mic2, Sliders, Activity, Edit2, Edit3, Trash2, History, Upload, Loader2, MessageSquare, Send, Check, X, AlignLeft, Clock, User, UsersRound, Wand2, ChevronDown, FileAudio, HardDrive, Sparkles, Globe, Copy } from "lucide-react";
 import { doc, onSnapshot, updateDoc, collection, query, where, getDocs, limit, getDoc, setDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { getAuth, onAuthStateChanged, User as FirebaseUser } from "firebase/auth";
 import { db } from "@/lib/firebase";
@@ -23,6 +23,8 @@ export default function TrackPage() {
     const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
     const [editedCommentText, setEditedCommentText] = useState("");
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+    const [isPublicShareOpen, setIsPublicShareOpen] = useState(false);
+    const [isCopied, setIsCopied] = useState(false);
     const [shareEmail, setShareEmail] = useState("");
     const [searchResults, setSearchResults] = useState<any[]>([]);
     const [selectedUser, setSelectedUser] = useState<any>(null);
@@ -431,16 +433,19 @@ export default function TrackPage() {
         if (!track) return;
         const publicUrl = `${window.location.origin}/p/${track.id}`;
         navigator.clipboard.writeText(publicUrl);
-        alert("Lien de partage public copié dans le presse-papier !");
+        setIsCopied(true);
+        setTimeout(() => setIsCopied(false), 2000);
     };
 
     return (
         <div className="w-full p-8 pb-40 text-white max-w-7xl mx-auto space-y-12">
             {/* Section En-tête : Cover à gauche, Titre/Artiste et Boutons à droite */}
-            <div className="flex flex-col md:flex-row items-center md:items-end gap-8 bg-[#111] border border-white/5 p-8 rounded-3xl relative overflow-hidden shadow-2xl">
+            <div className="flex flex-col md:flex-row items-center md:items-end gap-8 bg-[#111] border border-white/5 p-8 rounded-3xl relative shadow-2xl">
                 {/* Arrière-plan subtil avec dégradé et cover floutée si disponible */}
-                <div className="absolute inset-0 opacity-15 blur-3xl scale-125 pointer-events-none overflow-hidden">
-                    {track.coverUrl && <img src={track.coverUrl} alt="" className="w-full h-full object-cover" />}
+                <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none">
+                    <div className="absolute inset-0 opacity-15 blur-3xl scale-125">
+                        {track.coverUrl && <img src={track.coverUrl} alt="" className="w-full h-full object-cover" />}
+                    </div>
                 </div>
 
                 {/* Cover du morceau */}
@@ -496,13 +501,42 @@ export default function TrackPage() {
                             <UsersRound size={16} className="text-zinc-300" />
                             <span>Collaborateurs</span>
                         </button>
-                        <button
-                            onClick={handleCopyPublicLink}
-                            className="px-5 py-2.5 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 rounded-xl text-sm text-blue-400 font-semibold flex items-center gap-2 transition-all hover:border-blue-500/30 shadow-md cursor-pointer"
-                        >
-                            <Globe size={16} />
-                            <span>Partage public</span>
-                        </button>
+                        <div className="relative inline-block">
+                            <button
+                                onClick={() => setIsPublicShareOpen(!isPublicShareOpen)}
+                                className="px-5 py-2.5 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 rounded-xl text-sm text-blue-400 font-semibold flex items-center gap-2 transition-all hover:border-blue-500/30 shadow-md cursor-pointer"
+                            >
+                                <Globe size={16} />
+                                <span>Partage public</span>
+                            </button>
+                            {isPublicShareOpen && (
+                                <>
+                                    <div className="fixed inset-0 z-40" onClick={() => setIsPublicShareOpen(false)}></div>
+                                    <div className="absolute top-full left-1/2 md:left-auto md:right-0 -translate-x-1/2 md:translate-x-0 mt-2 w-80 bg-[#181818] border border-[#2a2a2a] rounded-xl shadow-xl z-50 p-4 animate-in fade-in-0 zoom-in-95 text-left">
+                                        <h4 className="text-sm font-medium text-white mb-2">Lien public</h4>
+                                        <div className="flex items-center gap-2">
+                                            <input
+                                                type="text"
+                                                readOnly
+                                                value={`${window.location.origin}/p/${track?.id}`}
+                                                className="flex-1 bg-black border border-[#333] rounded-lg px-3 py-2 text-xs text-zinc-300 focus:outline-none focus:border-blue-500/50 transition-colors"
+                                                onClick={(e) => (e.target as HTMLInputElement).select()}
+                                            />
+                                            <button
+                                                onClick={handleCopyPublicLink}
+                                                className="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors cursor-pointer shrink-0"
+                                                title="Copier le lien"
+                                            >
+                                                {isCopied ? <Check size={16} /> : <Copy size={16} />}
+                                            </button>
+                                        </div>
+                                        <p className="text-xs text-zinc-500 mt-2">
+                                            Toute personne disposant de ce lien pourra écouter le morceau.
+                                        </p>
+                                    </div>
+                                </>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>

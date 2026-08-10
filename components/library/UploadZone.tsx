@@ -27,7 +27,9 @@ export default function UploadZone({ onFileSelect }: { onFileSelect?: (file: Fil
 
   const handleFiles = async (files: FileList) => {
     const file = files[0];
-    if (file.type.startsWith("audio/")) {
+    const isAudioFile = file.type.startsWith("audio/") || file.name.match(/\.(mp3|wav|m4a|aac|flac|ogg|aiff)$/i);
+    
+    if (isAudioFile) {
       if (onFileSelect) {
         onFileSelect(file); // Si une fonction est fournie, on l'utilise (Page Upload)
       } else {
@@ -54,7 +56,7 @@ export default function UploadZone({ onFileSelect }: { onFileSelect?: (file: Fil
         type="file" 
         ref={fileInputRef} 
         className="hidden" 
-        accept="audio/*" 
+        accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.aiff" 
         onChange={(e) => e.target.files && handleFiles(e.target.files)}
         disabled={isUploading}
       />

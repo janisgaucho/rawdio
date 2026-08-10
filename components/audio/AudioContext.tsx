@@ -69,6 +69,8 @@ type AudioContextType = {
   isPlaying: boolean;
   isUploading: boolean;
   playTrack: (track: Track) => void;
+  loadTrack: (track: Track) => void;
+  autoPlayNext: boolean;
   uploadTrack: (file: File) => Promise<void>;
   deleteTrack: (trackId: string, fileUrl: string) => Promise<void>;
   editTrack: (track: Track) => void;
@@ -91,6 +93,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const [sharedPlaylist, setSharedPlaylist] = useState<Track[]>([]);
   const [isLibraryLoaded, setIsLibraryLoaded] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [autoPlayNext, setAutoPlayNext] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [storageUsed, setStorageUsed] = useState(0);
   const [userPlan, setUserPlan] = useState<string>("free");
@@ -227,11 +230,19 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   }, [user]);
 
   const playTrack = (track: Track) => {
+    setAutoPlayNext(true);
     // Si on clique sur le morceau déjà en cours, on bascule play/pause
     if (currentTrack?.id === track.id) {
       wavesurferRef.current?.playPause();
     } else {
       // Sinon, on charge le nouveau morceau
+      setCurrentTrack(track);
+    }
+  };
+
+  const loadTrack = (track: Track) => {
+    setAutoPlayNext(false);
+    if (currentTrack?.id !== track.id) {
       setCurrentTrack(track);
     }
   };
@@ -582,9 +593,11 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       sharedPlaylist, 
       isLibraryLoaded,
       isPlaying, 
-      setIsPlaying, 
+      setIsPlaying,
+      autoPlayNext,
       isUploading, 
       playTrack, 
+      loadTrack,
       uploadTrack, 
       deleteTrack, 
       editTrack, 

@@ -38,12 +38,12 @@ function FanlinkCreateForm() {
   const [title, setTitle] = useState(initialTitle);
   const [slug, setSlug] = useState("");
   const [coverUrl, setCoverUrl] = useState(initialImage);
-  
+
   // Liens des plateformes
   const [spotifyUrl, setSpotifyUrl] = useState("");
   const [appleMusicUrl, setAppleMusicUrl] = useState("");
   const [deezerUrl, setDeezerUrl] = useState("");
-  
+
   // Nouvel état pour les liens supplémentaires
   const [additionalLinks, setAdditionalLinks] = useState<{ platform: string, url: string }[]>([]);
 
@@ -64,7 +64,7 @@ function FanlinkCreateForm() {
           .replace(/[\u0300-\u036f]/g, "") // Enlève les accents
           .replace(/[^a-z0-9]+/g, "-") // Remplace tout ce qui n'est pas alphanumérique par des tirets
           .replace(/(^-|-$)+/g, ""); // Nettoie les tirets au début et à la fin
-        
+
         let uniqueSlug = baseSlug;
         let counter = 1;
         while (true) {
@@ -143,7 +143,7 @@ function FanlinkCreateForm() {
   };
 
 
-const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     setError(null);
@@ -200,10 +200,10 @@ const handleSubmit = async (e: React.FormEvent) => {
 
       // 2. On envoie
       await setDoc(doc(db, "fanlinks", slug), fanlinkData, { merge: !isEditMode }); // On utilise merge pour la création, mais pas pour l'update pour écraser les `links`
-      
+
       // 3. Redirection
       router.push("/fanlink");
-      
+
     } catch (err: any) {
       console.error("Erreur Firestore détaillée :", err);
       setError(err.message || "Erreur de permissions. Vérifie tes règles Firestore.");
@@ -213,7 +213,7 @@ const handleSubmit = async (e: React.FormEvent) => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto p-6 md:p-12 text-white">
+    <div className="max-w-5xl mx-auto w-full px-4 py-6 md:px-8 md:py-8 text-white">
       <div className="flex items-center gap-3 mb-8">
         <Sparkles className="w-8 h-8 text-indigo-400 animate-pulse" />
         <h1 className="text-3xl font-bold">{isEditMode ? "Éditer le Fanlink" : "Configure ton Fanlink"}</h1>
@@ -246,11 +246,11 @@ const handleSubmit = async (e: React.FormEvent) => {
         <div className="lg:col-span-2 space-y-6">
           <div className="bg-zinc-900/50 border border-zinc-800 p-6 rounded-2xl space-y-4">
             <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider block">Général</span>
-            
+
             <div>
               <label className="text-sm font-medium text-zinc-300 block mb-2">Titre de la release</label>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -263,10 +263,10 @@ const handleSubmit = async (e: React.FormEvent) => {
               <label className="text-sm font-medium text-zinc-300 block mb-2">Lien personnalisé (Slug)</label>
               <div className="flex rounded-xl overflow-hidden border border-zinc-800 focus-within:border-zinc-700 transition">
                 <span className="bg-zinc-950 text-zinc-500 px-4 py-3 text-sm select-none border-r border-zinc-800/50">
-                  rawdio.com/
+                  rawdio.fr/
                 </span>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   required
                   value={slug}
                   disabled={isEditMode} // On empêche la modification du slug en mode édition
@@ -290,8 +290,8 @@ const handleSubmit = async (e: React.FormEvent) => {
               </label>
               <div className="relative">
                 <Link2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={spotifyUrl}
                   onChange={(e) => setSpotifyUrl(e.target.value)}
                   className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-zinc-700 transition placeholder-zinc-600"
@@ -307,8 +307,8 @@ const handleSubmit = async (e: React.FormEvent) => {
               </label>
               <div className="relative">
                 <Link2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={appleMusicUrl}
                   onChange={(e) => setAppleMusicUrl(e.target.value)}
                   className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-zinc-700 transition placeholder-zinc-600"
@@ -324,8 +324,8 @@ const handleSubmit = async (e: React.FormEvent) => {
               </label>
               <div className="relative">
                 <Link2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={deezerUrl}
                   onChange={(e) => setDeezerUrl(e.target.value)}
                   className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-zinc-700 transition placeholder-zinc-600"

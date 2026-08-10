@@ -6,7 +6,7 @@ import Link from 'next/link'; // Gardé pour les liens futurs
 import Image from 'next/image';
 import { useAuthModal } from '@/components/auth/AuthModal';
 import { useAuth } from '@/components/auth/AuthContext';
-import { Music, Cloud, Sparkles, ArrowRight, Shield, MessageSquare, GitBranch, AudioLines, LibraryBig } from 'lucide-react';
+import { Music, Cloud, Sparkles, ArrowRight, Shield, MessageSquare, GitBranch, AudioLines, LibraryBig, Link2 } from 'lucide-react';
 import AnimatedSection from '@/components/AnimatedSection';
  
 export default function HomePage() {
@@ -66,6 +66,40 @@ export default function HomePage() {
       {/* Grille de fonctionnalités (Style Bento Grid) */}
       <AnimatedSection className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
         
+        {/* Nouveauté: Fan Link */}
+        <div className="md:col-span-3 p-8 md:p-10 rounded-3xl bg-linear-to-br from-zinc-900/80 to-zinc-900/30 border border-emerald-900/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 hover:border-emerald-800/50 transition-colors relative overflow-hidden group shadow-[0_0_40px_-15px_rgba(16,185,129,0.1)]">
+          {/* Effet lumineux en arrière plan */}
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[100px] -mr-48 -mt-48 transition-transform duration-700 group-hover:scale-110 pointer-events-none"></div>
+          
+          <div className="flex-1 z-10 relative">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-400 mb-6">
+              <Sparkles className="w-3.5 h-3.5" />
+              Nouvelle fonctionnalité
+            </div>
+            
+            <div className="flex items-center gap-4 mb-4">
+              <div className="w-14 h-14 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0 shadow-inner">
+                <Link2 className="w-7 h-7" />
+              </div>
+              <h3 className="text-2xl md:text-3xl font-bold text-white tracking-tight">Fan Link</h3>
+            </div>
+            
+            <p className="text-zinc-400 text-base md:text-lg leading-relaxed max-w-2xl">
+              Centralisez tous vos liens de streaming sur une seule page élégante. Partagez votre musique avec votre communauté de la manière la plus professionnelle qui soit.
+            </p>
+          </div>
+          
+          <div className="w-full md:w-auto z-10 flex shrink-0 mt-2 md:mt-0">
+             <button 
+              onClick={openModal}
+              className="inline-flex items-center justify-center gap-2 px-6 py-4 bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold rounded-xl transition-all duration-200 shadow-lg shadow-emerald-500/20 w-full md:w-auto cursor-pointer"
+             >
+              Créer mon Fan Link
+              <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+             </button>
+          </div>
+        </div>
+
         {/* Carte 1: Streaming non compressé */}
         <div className="md:col-span-2 p-8 rounded-2xl bg-zinc-900/30 border border-zinc-900 flex flex-col justify-between min-h-60 hover:border-zinc-800 transition-colors">
           <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-white">
@@ -198,6 +232,37 @@ export default function HomePage() {
               height={720}
               style={{ objectFit: 'cover' }}
             />
+          </div>
+        </AnimatedSection>
+
+        {/* Bloc 4: Fan Link (Nouveau) */}
+        <AnimatedSection className="grid md:grid-cols-2 gap-12 items-center" delay={150}>
+          <div className="bg-zinc-900/50 border border-emerald-900/30 backdrop-blur-md rounded-2xl aspect-video overflow-hidden shadow-[0_0_30px_-15px_rgba(16,185,129,0.2)] md:order-first order-last relative flex items-center justify-center p-2">
+            {/* Placeholder Content */}
+            <div className="w-full h-full bg-zinc-900/80 flex flex-col items-center justify-center text-zinc-500 border border-dashed border-zinc-700/50 rounded-xl">
+              <Link2 className="w-10 h-10 mb-3 opacity-50" />
+              <p className="text-sm font-medium">Placeholder Image Fan Link</p>
+              <p className="text-xs opacity-60 mt-1">1280 x 720</p>
+            </div>
+
+            {/* <Image
+              src="/showcase/votre-image-fanlink.png"
+              alt="Capture d'écran de la fonctionnalité Fan Link"
+              width={1280}
+              height={720}
+              style={{ objectFit: 'cover' }}
+              className="absolute inset-0 w-full h-full object-cover z-10"
+            /> */}
+          </div>
+          <div className="text-center md:text-left md:order-last order-first">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-zinc-400 mb-4">
+              <Link2 className="w-3 h-3 text-emerald-400" />
+              Promotion
+            </div>
+            <h2 className="text-3xl font-bold text-white mb-4">Votre musique, un seul lien</h2>
+            <p className="text-zinc-400 leading-relaxed">
+              Créez des pages de destination immersives pour vos sorties. Regroupez vos liens Spotify, Apple Music, YouTube et réseaux sociaux sur une interface élégante, prête à être partagée avec vos fans.
+            </p>
           </div>
         </AnimatedSection>
       </div>

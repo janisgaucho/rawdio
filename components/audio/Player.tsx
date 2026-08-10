@@ -14,7 +14,7 @@ export default function Player({ minimal = false }: { minimal?: boolean }) {
   const [isLoop, setIsLoop] = useState(false);
   const [isShuffle, setIsShuffle] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { currentTrack, playlist, playTrack, isPlaying, setIsPlaying, wavesurferRef } = useAudio();
+  const { currentTrack, playlist, playTrack, isPlaying, setIsPlaying, wavesurferRef, autoPlayNext } = useAudio();
 
   // Initialisation du moteur audio
   useEffect(() => {
@@ -49,7 +49,12 @@ export default function Player({ minimal = false }: { minimal?: boolean }) {
       setError(null);
       wavesurfer.current.stop();
 
-      const onReady = () => wavesurfer.current?.play();
+      const onReady = () => {
+        if (autoPlayNext) {
+          wavesurfer.current?.play();
+        }
+      };
+      
       const onError = (err: any) => {
         console.error("Erreur lecture audio (Vérifiez URL/CORS):", err);
         setError("Erreur de lecture");
@@ -80,7 +85,7 @@ export default function Player({ minimal = false }: { minimal?: boolean }) {
         else wavesurfer.current?.un("error", onError);
       };
     }
-  }, [currentTrack]);
+  }, [currentTrack, autoPlayNext]);
 
   // Gestion de la navigation
   const handleNext = useCallback(() => {
@@ -129,8 +134,22 @@ export default function Player({ minimal = false }: { minimal?: boolean }) {
     return () => { wavesurfer.current?.un("finish", onFinish); };
   }, [isLoop, handleNext]);
 
-  const togglePlay = () => {
-    if (currentTrack) wavesurfer.current?.playPause();
+  const togglePlay = async () => {
+    if (!currentTrack || !wavesurfer.current) return;
+    
+    try {
+      if (wavesurfer.current.isPlaying()) {
+        wavesurfer.current.pause();
+        setIsPlaying(false);
+      } else {
+        await wavesurfer.current.play();
+        setIsPlaying(true);
+      }
+    } catch (err) {
+      console.error("Erreur lors de la lecture:", err);
+      // Si la lecture échoue, on s'assure que l'icône reste sur play
+      setIsPlaying(false);
+    }
   };
 
   const toggleMute = () => {
@@ -246,11 +265,19 @@ export default function Player({ minimal = false }: { minimal?: boolean }) {
         )}
         {/* Contrôles Desktop */}
         <div className="flex items-center gap-3 mx-4">
-          <button onClick={() => setIsShuffle(!isShuffle)} className={`cursor-pointer hover:text-white transition ${isShuffle ? 'text-green-400' : 'text-zinc-600'}`} title="Aléatoire"><Shuffle size={16} /></button>
-          <button onClick={handlePrev} className="cursor-pointer text-zinc-400 hover:text-white transition" title="Précédent"><SkipBack size={20} fill="currentColor" /></button>
+          {!minimal && (
+            <>
+              <button onClick={() => setIsShuffle(!isShuffle)} className={`cursor-pointer hover:text-white transition ${isShuffle ? 'text-green-400' : 'text-zinc-600'}`} title="Aléatoire"><Shuffle size={16} /></button>
+              <button onClick={handlePrev} className="cursor-pointer text-zinc-400 hover:text-white transition" title="Précédent"><SkipBack size={20} fill="currentColor" /></button>
+            </>
+          )}
           <button onClick={togglePlay} disabled={!currentTrack} className={`cursor-pointer w-10 h-10 flex items-center justify-center rounded-full transition ${currentTrack ? 'bg-white text-black' : 'bg-[#222] text-gray-500 cursor-not-allowed'}`}>{isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="ml-1" />}</button>
-          <button onClick={handleNext} className="cursor-pointer text-zinc-400 hover:text-white transition" title="Suivant"><SkipForward size={20} fill="currentColor" /></button>
-          <button onClick={() => setIsLoop(!isLoop)} className={`cursor-pointer hover:text-white transition ${isLoop ? 'text-green-400' : 'text-zinc-600'}`} title="En boucle"><Repeat size={16} /></button>
+          {!minimal && (
+            <>
+              <button onClick={handleNext} className="cursor-pointer text-zinc-400 hover:text-white transition" title="Suivant"><SkipForward size={20} fill="currentColor" /></button>
+              <button onClick={() => setIsLoop(!isLoop)} className={`cursor-pointer hover:text-white transition ${isLoop ? 'text-green-400' : 'text-zinc-600'}`} title="En boucle"><Repeat size={16} /></button>
+            </>
+          )}
         </div>
       </div>
 
