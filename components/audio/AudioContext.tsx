@@ -294,7 +294,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     try {
       // --- NOUVEAU FLUX D'UPLOAD ---
       // 1. Obtenir l'URL pré-signée pour l'audio
-      const { signedUrl: audioSignedUrl, publicUrl: audioPublicUrl } = await getUploadUrl(file.name, file.type, "uploads");
+      const { signedUrl: audioSignedUrl, publicUrl: audioPublicUrl } = await getUploadUrl(file.name, file.type, "uploads", user?.uid);
 
       // 2. Uploader le fichier audio directement vers R2
       await fetch(audioSignedUrl, {
@@ -309,7 +309,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       let coverUrl = null;
       if (coverFile) {
         try {
-          const { signedUrl: coverSignedUrl, publicUrl: coverPublicUrl } = await getUploadUrl(coverFile.name, coverFile.type, "covers");
+          const { signedUrl: coverSignedUrl, publicUrl: coverPublicUrl } = await getUploadUrl(coverFile.name, coverFile.type, "covers", user?.uid);
           await fetch(coverSignedUrl, {
             method: 'PUT',
             body: coverFile,
@@ -381,7 +381,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       const metadata = await analyzeAudioFile(file);
       
       // 2. Obtenir l'URL pré-signée et uploader le fichier
-      const { signedUrl, publicUrl } = await getUploadUrl(file.name, file.type, "uploads");
+      const { signedUrl, publicUrl } = await getUploadUrl(file.name, file.type, "uploads", user?.uid);
       await fetch(signedUrl, {
         method: 'PUT',
         body: file,
@@ -501,7 +501,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       if (data.coverFile) {
         // Si une nouvelle cover est uploadée, on utilise le même flux
         try {
-          const { signedUrl, publicUrl } = await getUploadUrl(data.coverFile.name, data.coverFile.type, "covers");
+          const { signedUrl, publicUrl } = await getUploadUrl(data.coverFile.name, data.coverFile.type, "covers", user?.uid);
           await fetch(signedUrl, {
             method: 'PUT',
             body: data.coverFile,

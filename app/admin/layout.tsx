@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ShieldAlert } from 'lucide-react';
 import AdminMenu from './AdminMenu';
+import EmailingMenu from './EmailingMenu';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -12,7 +13,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <ShieldAlert size={24} className="text-red-500" />
             <h1 className="text-xl font-bold tracking-tight">Administration</h1>
           </Link>
-          <AdminMenu />
+          <div className="flex items-center gap-6">
+            <EmailingMenu />
+            <AdminMenu />
+          </div>
         </div>
       </header>
       <div className="flex-1 overflow-y-auto">

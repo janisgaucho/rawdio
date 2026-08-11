@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { ArrowLeft, File, Image as ImageIcon, Music } from "lucide-react";
-import { listFiles } from "@/app/(main)/actions/storage";
+import { ArrowLeft, File, Image as ImageIcon, Music, User } from "lucide-react";
+import { listFiles, getStorageExplorerMetadataAction } from "@/app/(main)/actions/storage";
 
 // Type pour les fichiers R2
 type R2File = {
@@ -29,19 +29,62 @@ export default function StorageExplorerPage() {
   const [files, setFiles] = useState<R2File[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'audio' | 'image'>('all');
+  const [fileOwners, setFileOwners] = useState<Record<string, {name: string, id: string}>>({});
 
   useEffect(() => {
-    async function fetchFiles() {
+    async function fetchFilesAndMetadata() {
       try {
+        // Fetch R2 Files
         const r2Files = await listFiles();
         setFiles(r2Files as R2File[]);
+
+        // Fetch Metadata to correlate files with owners via Server Action (bypasses permissions)
+        const { tracks, users: usersData } = await getStorageExplorerMetadataAction();
+        
+        const users = new Map();
+        usersData.forEach((user: any) => {
+          users.set(user.id, user);
+        });
+
+        const ownersMap: Record<string, {name: string, id: string}> = {};
+
+        // Helper to extract R2 key from any URL
+        const getKey = (url: string) => {
+          if (!url) return "";
+          try {
+            return decodeURIComponent(new URL(url).pathname.replace(/^\//, ''));
+          } catch {
+            return decodeURIComponent(url.replace(/^https?:\/\/[^\/]+\//, ''));
+          }
+        };
+
+        // N'utilisons plus la détection par chemin, vu que vous avez demandé de revenir en arrière
+        
+        // 2. Détection via la base de données (Anciens uploads corrélés par URL)
+        tracks.forEach((track: any) => {
+          const ownerInfo = {
+             name: users.get(track.userId)?.displayName || "Inconnu",
+             id: track.userId
+          };
+          if (track.url) ownersMap[getKey(track.url)] = ownerInfo;
+          if (track.coverUrl) ownersMap[getKey(track.coverUrl)] = ownerInfo;
+        });
+        
+        // Add users avatar urls to the map
+        usersData.forEach((user: any) => {
+          if (user.photoURL && user.photoURL.startsWith('http')) {
+             ownersMap[getKey(user.photoURL)] = { name: user.displayName || "Inconnu", id: user.id };
+          }
+        });
+
+        setFileOwners(ownersMap);
       } catch (error) {
-        console.error("Erreur lors de la récupération des fichiers R2:", error);
+        console.error("Erreur chargement explorer:", error);
       } finally {
         setLoading(false);
       }
     }
-    fetchFiles();
+    fetchFilesAndMetadata();
   }, []);
 
   const filteredFiles = useMemo(() => {
@@ -88,6 +131,7 @@ export default function StorageExplorerPage() {
               <thead className="text-xs text-zinc-500 uppercase bg-zinc-900 border-b border-zinc-800">
                 <tr>
                   <th scope="col" className="px-6 py-4">Nom du fichier</th>
+                  <th scope="col" className="px-6 py-4">Propriétaire</th>
                   <th scope="col" className="px-6 py-4">Type</th>
                   <th scope="col" className="px-6 py-4">Taille</th>
                   <th scope="col" className="px-6 py-4 text-right">Actions</th>
@@ -98,7 +142,17 @@ export default function StorageExplorerPage() {
                   <tr key={file.id} className="border-b border-zinc-800/50 hover:bg-zinc-800/30 transition-colors">
                     <td className="px-6 py-4 font-medium text-white flex items-center gap-3">
                       {file.category === 'audio' ? <Music size={16} className="text-blue-400" /> : <ImageIcon size={16} className="text-purple-400" />}
-                      <a href={file.url} target="_blank" rel="noopener noreferrer" className="hover:underline">{file.name}</a>
+                      <a href={file.url} target="_blank" rel="noopener noreferrer" className="hover:underline max-w-[200px] truncate block" title={file.name}>{file.name}</a>
+                    </td>
+                    <td className="px-6 py-4 text-zinc-300">
+                      {fileOwners[file.id] ? (
+                        <div className="flex items-center gap-2">
+                          <User size={14} className="text-zinc-500" />
+                          <span className="truncate max-w-[150px]">{fileOwners[file.id].name}</span>
+                        </div>
+                      ) : (
+                        <span className="text-zinc-600 italic">Non attribué</span>
+                      )}
                     </td>
                     <td className="px-6 py-4 text-zinc-400">
                       <span className="bg-zinc-800 text-zinc-300 border border-zinc-700 px-2 py-0.5 rounded text-xs">{file.type}</span>
