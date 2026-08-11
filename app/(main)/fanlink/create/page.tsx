@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation"; // Correction de l'import
 import { Music, Link2, Sparkles, Check, AlertCircle, Loader2, Plus, Trash2, ChevronDown } from "lucide-react";
+import { SiSpotify, SiApplemusic, SiDeezer } from "react-icons/si";
 import { useAuth } from "@/components/auth/AuthContext";
 import { auth, db } from "@/lib/firebase"; // Correction: import de 'auth'
 import { doc, setDoc, serverTimestamp, getDoc } from "firebase/firestore";
@@ -286,7 +287,7 @@ function FanlinkCreateForm() {
             {/* Spotify */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-zinc-300 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#1DB954]" /> Spotify
+                <SiSpotify className="text-[#1DB954]" size={16} /> Spotify
               </label>
               <div className="relative">
                 <Link2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
@@ -303,7 +304,7 @@ function FanlinkCreateForm() {
             {/* Apple Music */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-zinc-300 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#FC3C44]" /> Apple Music
+                <SiApplemusic className="text-[#FC3C44]" size={16} /> Apple Music
               </label>
               <div className="relative">
                 <Link2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
@@ -320,7 +321,7 @@ function FanlinkCreateForm() {
             {/* Deezer */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-zinc-300 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#EF5466]" /> Deezer
+                <SiDeezer className="text-[#EF5466]" size={16} /> Deezer
               </label>
               <div className="relative">
                 <Link2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />

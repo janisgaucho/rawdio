@@ -35,7 +35,7 @@ export default function MainAppLayout({
             </div>
           </div>
           {!isPlayerHidden && (
-            <div className="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 w-[95%] md:w-[70%] lg:w-1/2 md:min-w-[700px] max-w-4xl h-auto md:h-[72px] bg-[#0a0a0a]/90 backdrop-blur-xl z-50 border border-[#222] rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.8)] overflow-hidden transition-all duration-300">
+            <div className="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 w-[95%] md:w-[70%] lg:w-1/2 md:min-w-[700px] max-w-4xl h-auto md:h-[72px] bg-[#0a0a0a]/90 backdrop-blur-xl z-50 border border-[#222] rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.8)] transition-all duration-300">
               <AudioPlayer />
             </div>
           )}

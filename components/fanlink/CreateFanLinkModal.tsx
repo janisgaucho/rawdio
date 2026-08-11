@@ -11,10 +11,7 @@ interface CreateFanLinkModalProps {
   // onCreate: (url: string) => void;
 }
 
-// Icônes simples pour les plateformes
-const SpotifyIcon = () => <svg role="img" width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Spotify</title><path fill="#1DB954" d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.839 16.88c-.225.36-.63.48-.99.255-2.955-1.815-6.6-2.115-11.01-.945-.405.12-.81-.12-.93-.525-.12-.405.12-.81.525-.93C10.5 13.575 14.535 13.92 17.85 15.96c.36.225.48.63.255.99l-.265.03zm1.245-2.79c-.27.435-.795.585-1.23.315-3.24-1.98-8.145-2.58-13.095-1.425-.495.12-.99-.195-1.11-.69-.12-.495.195-.99.69-1.11C9.345 9.99 14.79 10.65 18.45 12.885c.435.27.585.795.315 1.23l-.33.015zm.135-3.015c-3.84-2.34-10.14-2.55-15.015-1.395-.585.135-1.185-.225-1.32-.81-.135-.585.225-1.185.81-1.32C10.275 4.095 17.115 4.35 21.6 7.05c.525.315.705.945.39 1.47-.315.525-.945.705-1.47.39z" /></svg>;
-const AppleMusicIcon = () => <svg role="img" width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Apple Music</title><path fill="#FF2D55" d="M17.42 6.958c-1.07-.01-2.15.48-2.85 1.25-.69.76-1.19 1.93-1.07 3.09.13 1.29.9 2.45 1.76 3.13.84.68 1.93 1.12 2.98 1.11 1.03.01 2.21-.45 2.96-1.23.76-.78 1.2-1.92 1.06-3.08-.13-1.28-.9-2.45-1.76-3.13-.85-.68-1.92-1.12-2.98-1.12h-.1zM12.007.01c-2.23-.08-4.38.8-5.93 2.34-2.9 2.9-3.3 7.5-1.01 10.9.9 1.34 2.1 2.42 3.5 3.15-1.33 1.05-2.2 2.58-2.38 4.26h.01c.01.08.01.16.02.23.04.28.1.55.18.81.09.3.2.59.33.87.33.7.76 1.33 1.28 1.9.5.55 1.08.99 1.73 1.32.43.21.88.37 1.35.48.45.1.92.16 1.39.16.47 0 .94-.05 1.39-.16.47-.11.92-.27 1.35-.48.65-.33 1.23-.77 1.73-1.32.52-.57.95-1.2 1.28-1.9.13-.28.24-.57.33-.87.08-.26.14-.53.18-.81.01-.07.01-.15.02-.23h.01c-.18-1.68-1.05-3.21-2.38-4.26 1.4-.73 2.6-1.81 3.5-3.15 2.29-3.4 1.89-8-1.01-10.9-1.55-1.54-3.7-2.42-5.93-2.34h-.007z" /></svg>;
-const DeezerIcon = () => <svg role="img" width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Deezer</title><path fill="#FEAA2D" d="M2.401 6.84h4.802v2.4H2.401v-2.4zm0 4.08h4.802v2.4H2.401v-2.4zm0 4.08h4.802v2.4H2.401v-2.4zm6.002-8.16h4.802v2.4H8.403v-2.4zm0 4.08h4.802v2.4H8.403v-2.4zm0 4.08h4.802v2.4H8.403v-2.4zm6.003-8.16H19.2v2.4h-4.795v-2.4zm0 4.08H19.2v2.4h-4.795v-2.4zm0 4.08H19.2v2.4h-4.795v-2.4z" /></svg>;
+import { SiSpotify, SiApplemusic, SiDeezer } from "react-icons/si";
 
 export default function CreateFanLinkModal({ isOpen, onClose }: CreateFanLinkModalProps) {
   const router = useRouter();
@@ -113,9 +110,9 @@ export default function CreateFanLinkModal({ isOpen, onClose }: CreateFanLinkMod
             </div>
           )}
           <div className="flex items-center justify-center gap-4 py-2">
-            <SpotifyIcon />
-            <AppleMusicIcon />
-            <DeezerIcon />
+            <SiSpotify size={20} className="text-[#1DB954]" />
+            <SiApplemusic size={20} className="text-[#FC3C44]" />
+            <SiDeezer size={20} className="text-[#EF5466]" />
           </div>
         </div>
 

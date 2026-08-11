@@ -11,6 +11,8 @@ import { Music, Play, Loader2, Disc, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
+import { getPublicTrack } from '../../actions/getTrack';
+
 export default function PublicTrackPage() {
   const { id } = useParams();
   const [track, setTrack] = useState<Track | null>(null);
@@ -40,11 +42,9 @@ export default function PublicTrackPage() {
   useEffect(() => {
     const fetchTrack = async () => {
       try {
-        const docRef = doc(db, "tracks", id as string);
-        const docSnap = await getDoc(docRef);
-        
-        if (docSnap.exists()) {
-          const trackData = { id: docSnap.id, ...docSnap.data() } as Track;
+        const trackData = await getPublicTrack(id as string);
+
+        if (trackData) {
           setTrack(trackData);
           loadTrack(trackData); // Charge le son dans le lecteur sans auto-play
         } else {
@@ -59,7 +59,7 @@ export default function PublicTrackPage() {
     };
 
     fetchTrack();
-  }, [id]);
+  }, [id, loadTrack]);
 
 
 
@@ -86,7 +86,7 @@ export default function PublicTrackPage() {
 
   return (
     <div className="w-full flex flex-col items-center">
-      
+
       {/* Main Track Section - Centered Vertically */}
       <div className="w-full max-w-4xl mx-auto px-4 min-h-[85vh] flex flex-col items-center justify-center pt-8 pb-24">
         {/* Artwork & Infos */}
@@ -109,7 +109,7 @@ export default function PublicTrackPage() {
         </div>
 
         {/* Player Container */}
-        <div className="w-full max-w-3xl bg-black border border-white/10 rounded-3xl overflow-hidden shadow-2xl relative">
+        <div className="w-full max-w-3xl bg-black border border-white/10 rounded-3xl shadow-2xl relative">
           <div className="w-full h-auto md:h-20 flex items-center p-2">
             <AudioPlayer minimal={true} />
           </div>
@@ -118,23 +118,19 @@ export default function PublicTrackPage() {
 
       {/* CTA Section - Peeking at the bottom */}
       {!user && (
-        <div 
+        <div
           ref={ctaRef}
-          className="w-full max-w-2xl bg-gradient-to-b from-[#1a1a1a] to-[#0a0a0c] border border-white/5 rounded-3xl p-8 md:p-12 text-center space-y-6 relative mt-auto mb-12"
+          className="w-[calc(100%-3rem)] max-w-2xl bg-gradient-to-b from-[#1a1a1a] to-[#0a0a0c] border border-white/5 rounded-3xl p-8 md:p-12 text-center space-y-6 relative mt-auto mb-12 mx-auto"
         >
           {/* Flèche cliquable qui dépasse */}
-          <button 
+          <button
             onClick={scrollToCta}
-            className={`absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 bg-zinc-900 border border-white/10 rounded-full flex items-center justify-center text-white/50 hover:text-white hover:bg-zinc-800 transition-all shadow-xl cursor-pointer ${
-              isScrolled ? 'opacity-0 pointer-events-none scale-75' : 'opacity-100 animate-bounce scale-100'
-            }`}
+            className={`absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 bg-zinc-900 border border-white/10 rounded-full flex items-center justify-center text-white/50 hover:text-white hover:bg-zinc-800 transition-all shadow-xl cursor-pointer ${isScrolled ? 'opacity-0 pointer-events-none scale-75' : 'opacity-100 animate-bounce scale-100'
+              }`}
           >
             <ChevronDown size={24} />
           </button>
 
-          <div className="w-16 h-16 mx-auto relative mb-4 mt-4">
-              <Image src="/logo.png" alt="Rawdio" fill className="object-contain opacity-80" />
-          </div>
           <h2 className="text-2xl md:text-3xl font-bold text-white">Stockez et partagez votre musique en un instant.</h2>
           <p className="text-white/50 text-lg">
             Rawdio est la plateforme de référence pour les créateurs audio. Hébergement sécurisé, versions, fanlinks et bien plus encore.
