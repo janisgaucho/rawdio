@@ -42,7 +42,7 @@ export default function EmailingAdminPage() {
         const usersList: any[] = [];
         usersSnap.forEach((doc) => {
           const data = doc.data();
-          if (data.email) {
+          if (data.email && !data.emailOptOut) {
             usersList.push({ id: doc.id, email: data.email, displayName: data.displayName || "Sans nom" });
           }
         });
@@ -140,7 +140,7 @@ export default function EmailingAdminPage() {
 
     setIsSending(true);
     try {
-      const recipientsData = finalRecipients.map((u) => ({ email: u.email, displayName: u.displayName }));
+      const recipientsData = finalRecipients.map((u) => ({ id: u.id, email: u.email, displayName: u.displayName }));
       const result = await sendCampaign(recipientsData, subject, htmlContent);
       setMessage({ type: "success", text: result.message });
       // Reset form
@@ -231,7 +231,7 @@ export default function EmailingAdminPage() {
                 <FileCode2 className="text-zinc-400" size={20} /> Contenu de l'email
               </h2>
               <p className="text-sm text-zinc-400 mb-6 bg-zinc-800/50 p-3 rounded-xl">
-                💡 <strong className="text-white">Personnalisation :</strong> Vous pouvez insérer <code className="text-indigo-400 font-bold px-1">{"{{prenom}}"}</code> pour le prénom de l'utilisateur ou <code className="text-indigo-400 font-bold px-1">{"{{name}}"}</code> pour son nom complet. Ils seront automatiquement remplacés lors de l'envoi.
+                💡 <strong className="text-white">Personnalisation :</strong> Vous pouvez insérer <code className="text-indigo-400 font-bold px-1">{"{{prenom}}"}</code> (prénom), <code className="text-indigo-400 font-bold px-1">{"{{name}}"}</code> (nom complet) et <code className="text-indigo-400 font-bold px-1">{"{{unsubscribe_url}}"}</code> (lien de désinscription sécurisé). Ils seront automatiquement remplacés lors de l'envoi.
               </p>
 
               <div className="space-y-4">
@@ -260,7 +260,14 @@ export default function EmailingAdminPage() {
                   {isPreviewMode ? (
                     <div className="w-full h-96 bg-white rounded-xl border border-zinc-800 overflow-y-auto p-4 text-black">
                       {htmlContent ? (
-                        <div dangerouslySetInnerHTML={{ __html: htmlContent }} />
+                        <div
+                          dangerouslySetInnerHTML={{
+                            __html: htmlContent
+                              .replace(/{{prenom}}/g, "Prénom")
+                              .replace(/{{name}}/g, "Prénom Nom")
+                              .replace(/{{unsubscribe_url}}/g, "https://rawdio.fr/unsubscribe"),
+                          }}
+                        />
                       ) : (
                         <p className="text-gray-400 text-center mt-10">Aucun code HTML à afficher.</p>
                       )}

@@ -5,6 +5,7 @@ import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import fs from 'fs';
 import path from 'path';
+import { buildUnsubscribePageUrl, buildOneClickUnsubscribeApiUrl } from '@/lib/unsubscribeToken';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -77,7 +78,7 @@ export async function getCampaignsHistoryAction() {
   }
 }
 
-export async function sendCampaign(recipients: {email: string, displayName: string}[], subject: string, htmlContent: string) {
+export async function sendCampaign(recipients: {id?: string, email: string, displayName: string}[], subject: string, htmlContent: string) {
   if (!recipients || recipients.length === 0) {
     throw new Error("Aucun destinataire sélectionné.");
   }
@@ -89,47 +90,87 @@ export async function sendCampaign(recipients: {email: string, displayName: stri
   }
 
   try {
-    const emailsToSend = recipients.map((user) => {
-      // Extrait le prénom (le premier mot du displayName) ou utilise "Artiste" par défaut
+    getFirebaseAdmin();
+    const db = getFirestore();
+
+    // Vérification serveur des désabonnés (sécurité supplémentaire) + résolution des UIDs
+    const usersSnap = await db.collection('users').get();
+    const userByEmail = new Map<string, { id: string; emailOptOut: boolean }>();
+    usersSnap.forEach((docSnap) => {
+      const data = docSnap.data();
+      if (data.email) {
+        userByEmail.set(String(data.email).toLowerCase().trim(), {
+          id: docSnap.id,
+          emailOptOut: Boolean(data.emailOptOut),
+        });
+      }
+    });
+
+    const eligibleRecipients = recipients.filter((recipient) => {
+      const info = userByEmail.get(recipient.email.toLowerCase().trim());
+      return !info?.emailOptOut;
+    });
+
+    if (eligibleRecipients.length === 0) {
+      throw new Error("Tous les destinataires sélectionnés se sont désinscrits des emails.");
+    }
+
+    const emailsToSend = eligibleRecipients.map((user) => {
       const prenom = user.displayName ? user.displayName.split(" ")[0] : "Artiste";
       const fullName = user.displayName || "Artiste";
+      const userRecord = userByEmail.get(user.email.toLowerCase().trim());
+      const uid = user.id || userRecord?.id || user.email.toLowerCase().trim();
+
+      const unsubscribePageUrl = buildUnsubscribePageUrl(uid, user.email);
+      const oneClickApiUrl = buildOneClickUnsubscribeApiUrl(uid, user.email);
 
       // Remplace dynamiquement les variables dans le sujet et le HTML
-      const personalizedSubject = subject.replace(/{{prenom}}/g, prenom).replace(/{{name}}/g, fullName);
-      const personalizedHtml = htmlContent.replace(/{{prenom}}/g, prenom).replace(/{{name}}/g, fullName);
+      const personalizedSubject = subject
+        .replace(/{{prenom}}/g, prenom)
+        .replace(/{{name}}/g, fullName);
+      const personalizedHtml = htmlContent
+        .replace(/{{prenom}}/g, prenom)
+        .replace(/{{name}}/g, fullName)
+        .replace(/{{unsubscribe_url}}/g, unsubscribePageUrl);
 
       return {
         from: 'Rawdio <contact@rawdio.fr>',
         to: [user.email],
         subject: personalizedSubject,
         html: personalizedHtml,
+        headers: {
+          'List-Unsubscribe': `<${oneClickApiUrl}>`,
+          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+        },
       };
     });
-    
-    // Resend batch API allows sending multiple emails in one API call
-    const { data, error } = await resend.batch.send(emailsToSend);
-    
-    if (error) {
-      throw new Error(error.message);
+
+    // Resend batch API limite à 100 emails par appel : on découpe automatiquement par lots de 100
+    const BATCH_SIZE = 100;
+    for (let i = 0; i < emailsToSend.length; i += BATCH_SIZE) {
+      const chunk = emailsToSend.slice(i, i + BATCH_SIZE);
+      const { error } = await resend.batch.send(chunk);
+      if (error) {
+        throw new Error(error.message);
+      }
     }
-    
+
     // Sauvegarder la campagne dans Firestore
     try {
-      getFirebaseAdmin();
-      const db = getFirestore();
       await db.collection('email_campaigns').add({
         subject,
         htmlContent,
-        recipientsCount: recipients.length,
+        recipientsCount: eligibleRecipients.length,
         date: new Date().toISOString(),
         status: 'sent'
       });
     } catch (dbError) {
       console.error("Erreur lors de la sauvegarde de l'historique :", dbError);
-      // On ne throw pas pour ne pas bloquer si l'envoi a réussi
     }
-    
-    return { success: true, message: `Campagne envoyée avec succès à ${recipients.length} destinataire(s).` };
+
+    const skippedCount = recipients.length - eligibleRecipients.length;
+    const skippedNote = skippedCount > 0 ? ` (${skippedCount} désinscrit(s) exclu(s))` : "";
+    return { success: true, message: `Campagne envoyée avec succès à ${eligibleRecipients.length} destinataire(s)${skippedNote}.` };
   } catch (error: any) {
     console.error("Erreur lors de l'envoi de la campagne:", error);
     throw new Error(error.message || "Erreur lors de l'envoi de la campagne.");
