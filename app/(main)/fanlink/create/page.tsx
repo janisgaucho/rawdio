@@ -6,7 +6,7 @@ import { Music, Link2, Sparkles, Check, AlertCircle, Loader2, Plus, Trash2, Chev
 import { SiSpotify, SiApplemusic, SiDeezer } from "react-icons/si";
 import { useAuth } from "@/components/auth/AuthContext";
 import { auth, db } from "@/lib/firebase"; // Correction: import de 'auth'
-import { doc, setDoc, serverTimestamp, getDoc } from "firebase/firestore";
+import { doc, setDoc, updateDoc, serverTimestamp, getDoc } from "firebase/firestore";
 
 // On utilise un composant interne pour pouvoir utiliser useSearchParams sereinement avec Suspense
 function FanlinkCreateForm() {
@@ -185,22 +185,30 @@ function FanlinkCreateForm() {
         }
       });
 
-      const fanlinkData = {
-        title: title,
-        slug: slug,
-        coverUrl: coverUrl,
-        links: links,
-        // C'est CE CHAMP exact qui débloque la sécurité Firestore
-        userId: auth.currentUser.uid,
-        createdAt: serverTimestamp(),
-        views: 0, // On initialise les vues à 0
-        status: 'live', // On définit le statut par défaut
-      };
-
-      console.log("Données prêtes pour Firestore :", fanlinkData);
-
       // 2. On envoie
-      await setDoc(doc(db, "fanlinks", slug), fanlinkData, { merge: !isEditMode }); // On utilise merge pour la création, mais pas pour l'update pour écraser les `links`
+      if (isEditMode) {
+        // En édition, on met uniquement à jour les champs modifiables pour préserver views, createdAt et status
+        await updateDoc(doc(db, "fanlinks", slug), {
+          title,
+          coverUrl,
+          links,
+        });
+      } else {
+        const fanlinkData = {
+          title: title,
+          slug: slug,
+          coverUrl: coverUrl,
+          links: links,
+          // C'est CE CHAMP exact qui débloque la sécurité Firestore
+          userId: auth.currentUser.uid,
+          createdAt: serverTimestamp(),
+          views: 0, // On initialise les vues à 0
+          status: 'live', // On définit le statut par défaut
+        };
+
+        console.log("Données prêtes pour Firestore :", fanlinkData);
+        await setDoc(doc(db, "fanlinks", slug), fanlinkData);
+      }
 
       // 3. Redirection
       router.push("/fanlink");

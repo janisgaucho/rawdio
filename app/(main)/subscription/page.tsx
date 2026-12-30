@@ -10,7 +10,7 @@ export default function SubscriptionPage() {
   const { userPlan } = useAudio();
 
   return (
-    <div className="max-w-7xl mx-auto pl-6 pr-6 h-[70vh] flex flex-col items-center justify-center">
+    <div className="max-w-7xl mx-auto pl-6 pr-6 h-[70vh] flex flex-col items-center justify-center text-center">
         <h2 className="text-3xl font-bold text-white mb-4">Abonnements</h2>
         <p className="text-zinc-500 text-lg">Cette fonctionnalité est en cours de développement.</p>
     </div>

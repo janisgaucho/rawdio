@@ -27,6 +27,7 @@ export default function StoragePage() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [menuPosition, setMenuPosition] = useState<{ top: number; right: number; openUp: boolean } | null>(null);
   const [previewFile, setPreviewFile] = useState<any | null>(null);
 
   // La source de vérité est maintenant la playlist de l'utilisateur, pas un scan de R2.
@@ -111,21 +112,39 @@ export default function StoragePage() {
 
   }, [playlist, user]);
 
-  // Hook pour fermer le menu en cliquant à l'extérieur
+  // Hook pour fermer le menu en cliquant à l'extérieur ou en scrollant
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
-      // On vérifie que le clic n'est pas sur un bouton qui ouvre le menu
-      if (!(event.target as HTMLElement).closest('[data-menu-trigger]')) {
+      if (!(event.target as HTMLElement).closest('[data-menu-trigger], [data-menu-content]')) {
         setOpenMenuId(null);
       }
     };
+    const handleScroll = () => setOpenMenuId(null);
+
     if (openMenuId) {
       document.addEventListener('mousedown', handleOutsideClick);
+      window.addEventListener('scroll', handleScroll, true);
     }
     return () => {
       document.removeEventListener('mousedown', handleOutsideClick);
+      window.removeEventListener('scroll', handleScroll, true);
     };
   }, [openMenuId]);
+
+  const handleToggleMenu = (fileId: string, e: React.MouseEvent<HTMLButtonElement>) => {
+    if (openMenuId === fileId) {
+      setOpenMenuId(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const openUp = window.innerHeight - rect.bottom < 220;
+    setMenuPosition({
+      top: openUp ? rect.top - 8 : rect.bottom + 8,
+      right: Math.max(12, window.innerWidth - rect.right),
+      openUp,
+    });
+    setOpenMenuId(fileId);
+  };
 
   const totalUsed = storageUsed;
   const maxStorage = getPlanLimit(userPlan);
@@ -196,15 +215,15 @@ export default function StoragePage() {
           </div>
 
           {/* LISTE DES FICHIERS */}
-          <div className="bg-[#111] border border-[#222] rounded-2xl overflow-hidden">
+          <div className="bg-[#111] border border-[#222] rounded-2xl">
               <table className="w-full text-left text-sm text-zinc-400">
                   <thead className="bg-[#1a1a1a] text-xs uppercase font-bold text-zinc-500">
                       <tr>
-                          <th className="px-4 md:px-6 py-4">Fichier / Morceau</th>
+                          <th className="px-4 md:px-6 py-4 rounded-tl-2xl">Fichier / Morceau</th>
                           <th className="hidden md:table-cell px-6 py-4 text-center">Type</th>
                           <th className="hidden md:table-cell px-6 py-4 text-right">Taille</th>
                           <th className="hidden md:table-cell px-6 py-4 text-right">Date</th>
-                          <th className="px-4 md:px-6 py-4 text-right">Action</th>
+                          <th className="px-4 md:px-6 py-4 text-right rounded-tr-2xl">Action</th>
                       </tr>
                   </thead>
                   <tbody className="divide-y divide-[#222]">
@@ -271,25 +290,34 @@ export default function StoragePage() {
 
                                       {/* Bouton de menu pour Mobile */}
                                       <button
+                                        type="button"
                                         data-menu-trigger
-                                        onClick={() => setOpenMenuId(openMenuId === file.id ? null : file.id)}
-                                        className="md:hidden p-2 text-zinc-500 hover:text-white hover:bg-white/10 rounded-full transition-colors"
+                                        onClick={(e) => handleToggleMenu(file.id, e)}
+                                        className="md:hidden p-2 text-zinc-500 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
                                       >
                                         <MoreVertical size={18} />
                                       </button>
 
                                       {/* Dropdown Menu pour Mobile */}
-                                      {openMenuId === file.id && (
-                                        <div className="md:hidden absolute top-full right-0 mt-2 w-56 bg-[#181818] border border-[#2a2a2a] rounded-lg shadow-lg z-50 py-1.5 animate-in fade-in-0 zoom-in-95">
-                                            <div className="px-3 py-1.5 text-xs text-zinc-500 border-b border-zinc-700/50 mb-1">
+                                      {openMenuId === file.id && menuPosition && (
+                                        <div
+                                          data-menu-content
+                                          style={{
+                                            top: `${menuPosition.top}px`,
+                                            right: `${menuPosition.right}px`,
+                                            transform: menuPosition.openUp ? 'translateY(-100%)' : undefined,
+                                          }}
+                                          className="md:hidden fixed w-56 bg-[#181818] border border-[#2a2a2a] rounded-xl shadow-2xl z-[9999] py-1.5 text-left"
+                                        >
+                                            <div className="px-3 py-1.5 text-xs text-zinc-500 border-b border-zinc-700/50 mb-1 space-y-0.5">
                                                 <div className="flex justify-between"><span>Type:</span> <span className="font-mono text-zinc-300">{formatType(file.type, file.name)}</span></div>
                                                 <div className="flex justify-between"><span>Taille:</span> <span className="font-mono text-zinc-300">{formatSize(file.size)}</span></div>
-                                                <div className="flex justify-between"><span>Date:</span> <span className="font-mono text-zinc-300">{new Date(file.date).toLocaleDateString()}</span></div>
+                                                <div className="flex justify-between"><span>Date:</span> <span className="font-mono text-zinc-300">{file.timestamp ? new Date(file.timestamp).toLocaleDateString() : file.date}</span></div>
                                             </div>
-                                            <button onClick={() => { setPreviewFile(file); setOpenMenuId(null); }} className="flex items-center gap-2 w-full text-left px-3 py-1.5 text-sm text-zinc-300 hover:bg-white/5">
+                                            <button type="button" onClick={() => { setPreviewFile(file); setOpenMenuId(null); }} className="flex items-center gap-2 w-full text-left px-3 py-2 text-sm text-zinc-300 hover:bg-white/5 cursor-pointer">
                                                 {file.category === 'image' ? <Eye size={14} /> : <Play size={14} />} Prévisualiser
                                             </button>
-                                            <button onClick={() => { handleDeleteFile(file); setOpenMenuId(null); }} className="flex items-center gap-2 w-full text-left px-3 py-1.5 text-sm text-red-400 hover:bg-red-500/10">
+                                            <button type="button" onClick={() => { handleDeleteFile(file); setOpenMenuId(null); }} className="flex items-center gap-2 w-full text-left px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 cursor-pointer">
                                                 <Trash2 size={14} /> Supprimer
                                             </button>
                                         </div>
@@ -311,7 +339,7 @@ export default function StoragePage() {
 
           {/* MODALE DE PREVIEW */}
           {previewFile && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 cursor-pointer" onClick={() => setPreviewFile(null)}>
+              <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 cursor-pointer" onClick={() => setPreviewFile(null)}>
                   <div className="bg-[#111] border border-white/10 rounded-2xl p-6 w-full max-w-3xl relative flex flex-col items-center shadow-2xl" onClick={e => e.stopPropagation()}>
                       <button 
                           onClick={() => setPreviewFile(null)}

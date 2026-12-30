@@ -76,7 +76,7 @@ export default function MetadataModal({
     const [mode, setMode] = useState(''); // 'M' or 'm'
     const [openPopover, setOpenPopover] = useState<'M' | 'm' | null>(null);
     const [isDetecting, setIsDetecting] = useState(false);
-    const [generatedCover, setGeneratedCover] = useState<string | null>(null);
+    const [coverPreview, setCoverPreview] = useState<string | null>(null);
     const [coverFile, setCoverFile] = useState<File | undefined>(undefined);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -115,7 +115,7 @@ export default function MetadataModal({
         }
 
         // Reset cover state on open
-        setGeneratedCover(initialCoverUrl || null);
+        setCoverPreview(initialCoverUrl || null);
         setCoverFile(undefined);
         setOpenPopover(null);
     }, [initialBpm, initialKey, isOpen, filename, initialTitle, initialAuteur, initialInterprete, initialBeatmaker, initialSoundEngineer, initialType, initialGenre, initialLyrics, initialCoverUrl]);
@@ -139,7 +139,7 @@ export default function MetadataModal({
             genre: genre || "Autre",
             lyrics: lyrics || "",
             coverFile: coverFile,
-            removeCover: !generatedCover && !coverFile && !!initialCoverUrl
+            removeCover: !coverPreview && !coverFile && !!initialCoverUrl
         });
     };
 
@@ -186,7 +186,7 @@ export default function MetadataModal({
             setCoverFile(file);
             const reader = new FileReader();
             reader.onloadend = () => {
-                setGeneratedCover(reader.result as string);
+                setCoverPreview(reader.result as string);
             };
             reader.readAsDataURL(file);
         }
@@ -233,12 +233,12 @@ export default function MetadataModal({
                 <div className="flex-1 overflow-y-auto p-8">
                     <div className="space-y-8">
 
-                        {/* Section Cover Art Generator */}
+                        {/* Section Pochette */}
                         <div className="flex items-start gap-6 bg-white/5 p-4 rounded-2xl border border-white/5">
                             <div className="w-32 h-32 shrink-0 bg-black/40 rounded-xl border border-white/10 flex items-center justify-center overflow-hidden relative group">
-                                {generatedCover ? (
+                                {coverPreview ? (
                                     <>
-                                        <img src={generatedCover} alt="Cover Preview" className="w-full h-full object-cover" />
+                                        <img src={coverPreview} alt="Cover Preview" className="w-full h-full object-cover" />
                                         {/* Overlay Texte sur la prévisualisation */}
                                         <div className="absolute inset-0 p-2 flex flex-col justify-start items-start bg-linear-to-b from-black/60 to-transparent pointer-events-none">
                                             <h1 className="text-white text-[10px] font-bold leading-tight line-clamp-2 drop-shadow-md">{title}</h1>
@@ -255,7 +255,7 @@ export default function MetadataModal({
                                         Pochette du morceau
                                     </h3>
                                     <p className="text-xs text-white/50 leading-relaxed mb-3">
-                                        {generatedCover ? "Une pochette est actuellement configurée. Vous pouvez la remplacer ou la supprimer." : "Importez une image depuis votre appareil."}
+                                        {coverPreview ? "Une pochette est actuellement configurée. Vous pouvez la remplacer ou la supprimer." : "Importez une image depuis votre appareil."}
                                     </p>
 
                                     <div className="flex flex-wrap gap-3">
@@ -264,13 +264,13 @@ export default function MetadataModal({
                                             onClick={() => fileInputRef.current?.click()}
                                             className="flex items-center gap-2 px-4 py-2 bg-white text-black hover:bg-gray-200 text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-sm"
                                         >
-                                            <Upload size={14} /> {generatedCover ? "Remplacer l'image" : "Importer une image"}
+                                            <Upload size={14} /> {coverPreview ? "Remplacer l'image" : "Importer une image"}
                                         </button>
-                                        {generatedCover && (
+                                        {coverPreview && (
                                             <button
                                                 type="button"
                                                 onClick={() => {
-                                                    setGeneratedCover(null);
+                                                    setCoverPreview(null);
                                                     setCoverFile(undefined);
                                                     if (fileInputRef.current) fileInputRef.current.value = "";
                                                 }}

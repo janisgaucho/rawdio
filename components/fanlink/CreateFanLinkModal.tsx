@@ -78,7 +78,7 @@ export default function CreateFanLinkModal({ isOpen, onClose }: CreateFanLinkMod
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-[9999]" onClick={onClose}>
       <div className="bg-[#0a0a0a] border border-[#222] rounded-xl shadow-2xl w-full max-w-md p-8 animate-in fade-in-0 zoom-in-95" onClick={(e) => e.stopPropagation()}>
 
         <div className="flex justify-between items-start">
@@ -86,7 +86,7 @@ export default function CreateFanLinkModal({ isOpen, onClose }: CreateFanLinkMod
             <h2 className="text-xl font-bold text-white">Créer un nouveau Fan Link</h2>
             <p className="text-zinc-400 mt-1 text-sm">Collez un lien Spotify, Apple Music ou Deezer pour commencer.</p>
           </div>
-          <button onClick={onClose} className="p-2 text-zinc-500 hover:text-white hover:bg-white/10 rounded-full transition-colors">
+          <button onClick={onClose} className="p-2 text-zinc-500 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer">
             <X size={20} />
           </button>
         </div>
@@ -99,7 +99,7 @@ export default function CreateFanLinkModal({ isOpen, onClose }: CreateFanLinkMod
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               disabled={isLoading}
-              placeholder="Colle ton lien Spotify, Apple Music ou Deezer..."
+              placeholder="Collez votre lien Spotify, Apple Music ou Deezer..."
               className="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl pl-10 pr-4 py-3 text-white focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-600 transition-colors disabled:opacity-50"
             />
           </div>
@@ -116,14 +116,11 @@ export default function CreateFanLinkModal({ isOpen, onClose }: CreateFanLinkMod
           </div>
         </div>
 
-        <div className="mt-8 flex justify-end gap-4">
-          <button onClick={onClose} className="px-4 py-2 text-sm font-semibold text-zinc-300 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer">
-            Annuler
-          </button>
+        <div className="mt-8 flex justify-center">
           <button
             onClick={handleCreateClick}
             disabled={!url || isLoading}
-            className="flex items-center gap-2 px-4 py-2 bg-white text-black text-sm font-semibold rounded-lg hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-white text-black text-sm font-semibold rounded-lg hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {isLoading ? <><Loader2 size={16} className="animate-spin" /> Analyse en cours...</> : 'Créer le lien'}
           </button>

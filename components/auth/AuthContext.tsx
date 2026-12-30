@@ -10,7 +10,10 @@ import {
   User,
   updateProfile,
   GoogleAuthProvider,
-  signInWithPopup
+  signInWithPopup,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
@@ -21,6 +24,7 @@ interface AuthContextType {
   signUp: (email: string, pass: string, username: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   updateUsername: (username: string) => Promise<void>;
+  updateUserPassword: (currentPassword: string, newPassword: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -70,13 +74,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const updateUserPassword = async (currentPassword: string, newPassword: string) => {
+    if (!auth.currentUser || !auth.currentUser.email) {
+      throw new Error("Utilisateur non authentifié.");
+    }
+    const credential = EmailAuthProvider.credential(auth.currentUser.email, currentPassword);
+    await reauthenticateWithCredential(auth.currentUser, credential);
+    await updatePassword(auth.currentUser, newPassword);
+  };
+
   const logout = async () => {
     await signOut(auth);
     router.push('/');
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signUp, logout, signInWithGoogle, updateUsername }}>
+    <AuthContext.Provider value={{ user, loading, signIn, signUp, logout, signInWithGoogle, updateUsername, updateUserPassword }}>
       {!loading && children}
     </AuthContext.Provider>
   );

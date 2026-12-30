@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, createContext, useContext } from "react";
+import Link from "next/link";
 import { X, Mail, Lock, User as UserIcon, LogIn, ArrowRight } from "lucide-react";
 import { useAuth } from "./AuthContext";
 
@@ -91,6 +92,20 @@ function AuthModal({ isOpen, onClose }: AuthModalProps) {
             {isLogin ? <LogIn size={18} /> : <ArrowRight size={18} />}
             {isLogin ? "Se connecter" : "Créer un compte"}
           </button>
+
+          {!isLogin && (
+            <p className="text-[11px] text-white/40 text-center leading-relaxed pt-1">
+              En créant un compte, vous acceptez nos{" "}
+              <Link href="/legal?tab=cgu" onClick={onClose} className="text-white/70 underline hover:text-white transition">
+                CGU
+              </Link>{" "}
+              et notre{" "}
+              <Link href="/legal?tab=confidentialite" onClick={onClose} className="text-white/70 underline hover:text-white transition">
+                Politique de confidentialité
+              </Link>
+              .
+            </p>
+          )}
         </form>
 
         <div className="mt-4">

@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthContext";
 import { useAudio } from "@/components/audio/AudioContext";
-import { Loader2, Music, Play, Pause, Users } from "lucide-react";
+import { Loader2, Music, Play, Pause, Users, ListPlus } from "lucide-react";
 import AuteursView from "./AuteursView";
 import InterpretesView from "./InterpretesView";
 import BeatmakersView from "./BeatmakersView";
@@ -14,7 +14,7 @@ import EngineersView from "./EngineersView";
 
 function LibraryContent() {
   const { user } = useAuth();
-  const { playlist, sharedPlaylist, playTrack, currentTrack, isPlaying, isLibraryLoaded } = useAudio();
+  const { playlist, sharedPlaylist, playTrack, currentTrack, isPlaying, isLibraryLoaded, openAddToPlaylistModal } = useAudio();
   const searchParams = useSearchParams();
   const view = searchParams.get("view");
 
@@ -81,6 +81,20 @@ function LibraryContent() {
                           <Users size={14} className="text-white" />
                         </div>
                       )}
+
+                      {/* Bouton Ajouter à une playlist */}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          openAddToPlaylistModal(track);
+                        }}
+                        title="Ajouter à une playlist"
+                        className="absolute top-2 right-2 z-30 p-2 rounded-full bg-black/60 hover:bg-black/85 text-zinc-200 hover:text-white border border-white/10 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all shadow-lg cursor-pointer"
+                      >
+                        <ListPlus size={15} />
+                      </button>
                     </Link>
                     <div className="mt-3">
                       <Link href={`/track/${track.id}`}>

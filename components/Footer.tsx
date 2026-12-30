@@ -9,8 +9,10 @@ export default function Footer() {
         <p className="text-zinc-500 text-sm flex items-center gap-1">
           © {new Date().getFullYear()} <a href="https://www.janisbotella.fr" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-300 transition-colors">Janis Botella.</a> Tous droits réservés.
         </p>
-        <div className="flex items-center gap-6 text-zinc-500">
-          <Link href="/legal" className="hover:text-zinc-300 transition-colors text-sm">Mentions légales</Link>
+        <div className="flex flex-wrap items-center justify-center gap-6 text-zinc-500">
+          <Link href="/legal?tab=mentions" className="hover:text-zinc-300 transition-colors text-sm">Mentions légales</Link>
+          <Link href="/legal?tab=confidentialite" className="hover:text-zinc-300 transition-colors text-sm">Confidentialité</Link>
+          <Link href="/legal?tab=cgu" className="hover:text-zinc-300 transition-colors text-sm">CGU</Link>
           <Link href="/contact" className="hover:text-zinc-300 transition-colors text-sm">Contact</Link>
           <a href="https://www.instagram.com/janisbotella" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-300 transition-colors"><Instagram size={18} /></a>
           <a href="https://www.linkedin.com/in/janisbotella" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-300 transition-colors"><Linkedin size={18} /></a>

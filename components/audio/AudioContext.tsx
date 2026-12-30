@@ -6,6 +6,7 @@ import { db } from "@/lib/firebase";
 import { collection, addDoc, query, orderBy, onSnapshot, deleteDoc, doc, updateDoc, getDoc, where, setDoc, QuerySnapshot } from "firebase/firestore";
 // Import de la nouvelle modale
 import MetadataModal from "./MetadataModal";
+import AddToPlaylistModal from "@/components/playlists/AddToPlaylistModal";
 // Import du contexte d'auth
 import { useAuth } from "@/components/auth/AuthContext";
 // Import des Server Actions R2
@@ -59,12 +60,29 @@ export type Track = {
   userId?: string; // Ajout du champ userId
   lyrics?: string;
   sharedWith?: string[];
+  plays?: number;
+};
+
+export type PlaylistType = "Playlist" | "EP" | "Album" | "Mixtape";
+
+export const PLAYLIST_TYPES: PlaylistType[] = ["Playlist", "EP", "Album", "Mixtape"];
+
+export type CustomPlaylist = {
+  id: string;
+  name: string;
+  type: PlaylistType;
+  description?: string;
+  userId: string;
+  trackIds: string[];
+  createdAt?: any;
 };
 
 type AudioContextType = {
   currentTrack: Track | null;
   playlist: Track[];
   sharedPlaylist: Track[];
+  customPlaylists: CustomPlaylist[];
+  isPlaylistsLoaded: boolean;
   isLibraryLoaded: boolean;
   isPlaying: boolean;
   isUploading: boolean;
@@ -78,6 +96,12 @@ type AudioContextType = {
   addComment: (trackId: string, versionId: string, text: string, timestamp?: string) => Promise<void>;
   restoreVersion: (track: Track, version: TrackVersion) => Promise<void>;
   toggleFavorite: (track: Track) => Promise<void>;
+  createPlaylist: (name: string, description?: string, initialTrackId?: string, type?: PlaylistType) => Promise<string | null>;
+  updatePlaylist: (playlistId: string, name: string, description?: string, type?: PlaylistType) => Promise<void>;
+  deletePlaylist: (playlistId: string) => Promise<void>;
+  addTrackToPlaylist: (playlistId: string, trackId: string) => Promise<void>;
+  removeTrackFromPlaylist: (playlistId: string, trackId: string) => Promise<void>;
+  openAddToPlaylistModal: (track: Track) => void;
   finalizeUpload: (file: File, data: any, coverFile?: File) => Promise<void>;
   storageUsed: number; // On expose l'espace utilisé
   userPlan: string;    // On expose le plan actuel
@@ -91,6 +115,10 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const [currentTrack, setCurrentTrack] = useState<Track | null>(null);
   const [playlist, setPlaylist] = useState<Track[]>([]);
   const [sharedPlaylist, setSharedPlaylist] = useState<Track[]>([]);
+  const [customPlaylists, setCustomPlaylists] = useState<CustomPlaylist[]>([]);
+  const customPlaylistsRef = useRef<CustomPlaylist[]>([]);
+  const [isPlaylistsLoaded, setIsPlaylistsLoaded] = useState(false);
+  const [playlistModalTrack, setPlaylistModalTrack] = useState<Track | null>(null);
   const [isLibraryLoaded, setIsLibraryLoaded] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [autoPlayNext, setAutoPlayNext] = useState(true);
@@ -126,14 +154,45 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
           .catch((err: any) => console.error("Erreur sync profil:", err));
       });
 
-      // Écoute en temps réel du profil pour récupérer le plan (ex: si l'user upgrade son abo)
+      // Écoute en temps réel du profil pour récupérer le plan et les playlists personnalisées
       const unsubscribeUser = onSnapshot(userDocRef, (docSnap) => {
         if (docSnap.exists()) {
           const data = docSnap.data();
           if (data.plan) setUserPlan(data.plan);
+
+          const rawPlaylists = Array.isArray(data.customPlaylists) ? data.customPlaylists : [];
+          const normalizedPlaylists: CustomPlaylist[] = rawPlaylists
+            .map((p: any) => ({
+              id: p.id,
+              name: p.name || "Sans nom",
+              type: (PLAYLIST_TYPES.includes(p.type) ? p.type : "Playlist") as PlaylistType,
+              description: p.description || "",
+              userId: p.userId || user.uid,
+              trackIds: Array.isArray(p.trackIds) ? p.trackIds : [],
+              createdAt: p.createdAt ?? 0,
+            }))
+            .sort((a: CustomPlaylist, b: CustomPlaylist) => {
+              const timeA = typeof a.createdAt === "number" ? a.createdAt : (a.createdAt?.seconds ?? 0) * 1000;
+              const timeB = typeof b.createdAt === "number" ? b.createdAt : (b.createdAt?.seconds ?? 0) * 1000;
+              return timeB - timeA;
+            });
+
+          customPlaylistsRef.current = normalizedPlaylists;
+          setCustomPlaylists(normalizedPlaylists);
+        } else {
+          customPlaylistsRef.current = [];
+          setCustomPlaylists([]);
         }
+        setIsPlaylistsLoaded(true);
+      }, (err) => {
+        console.error("Erreur écoute profil utilisateur:", err);
+        setIsPlaylistsLoaded(true);
       });
       return () => unsubscribeUser();
+    } else {
+      customPlaylistsRef.current = [];
+      setCustomPlaylists([]);
+      setIsPlaylistsLoaded(false);
     }
   }, [user]);
 
@@ -146,6 +205,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     if (!user) {
       setPlaylist([]);
       setSharedPlaylist([]);
+      setCustomPlaylists([]);
+      setIsPlaylistsLoaded(false);
       setIsLibraryLoaded(false);
       return;
     }
@@ -355,7 +416,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         createdAt: new Date(),
         coverUrl: coverUrl,
         userId: user.uid, // On lie le son à l'utilisateur (garanti non null ici)
-        sharedWith: [] // Initialisation du tableau de partage
+        sharedWith: [], // Initialisation du tableau de partage
+        plays: 0
       });
 
     } catch (error: any) {
@@ -586,11 +648,87 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  // 7. GESTION DES PLAYLISTS PERSONNALISÉES (stockées dans users/{uid})
+  const saveCustomPlaylists = async (updated: CustomPlaylist[]) => {
+    if (!user) return;
+    customPlaylistsRef.current = updated;
+    setCustomPlaylists(updated);
+    await setDoc(doc(db, "users", user.uid), { customPlaylists: updated }, { merge: true });
+  };
+
+  const createPlaylist = async (
+    name: string,
+    description: string = "",
+    initialTrackId?: string,
+    type: PlaylistType = "Playlist"
+  ): Promise<string | null> => {
+    if (!user || !name.trim()) return null;
+    const newId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    const newPlaylist: CustomPlaylist = {
+      id: newId,
+      name: name.trim(),
+      type,
+      description: description.trim(),
+      userId: user.uid,
+      trackIds: initialTrackId ? [initialTrackId] : [],
+      createdAt: Date.now(),
+    };
+    const updated = [newPlaylist, ...customPlaylistsRef.current];
+    await saveCustomPlaylists(updated);
+    return newId;
+  };
+
+  const updatePlaylist = async (
+    playlistId: string,
+    name: string,
+    description: string = "",
+    type?: PlaylistType
+  ) => {
+    if (!user || !playlistId || !name.trim()) return;
+    const updated = customPlaylistsRef.current.map((pl) =>
+      pl.id === playlistId
+        ? { ...pl, name: name.trim(), description: description.trim(), type: type ?? pl.type }
+        : pl
+    );
+    await saveCustomPlaylists(updated);
+  };
+
+  const deletePlaylist = async (playlistId: string) => {
+    if (!user || !playlistId) return;
+    const updated = customPlaylistsRef.current.filter((pl) => pl.id !== playlistId);
+    await saveCustomPlaylists(updated);
+  };
+
+  const addTrackToPlaylist = async (playlistId: string, trackId: string) => {
+    if (!user || !playlistId || !trackId) return;
+    const updated = customPlaylistsRef.current.map((pl) => {
+      if (pl.id !== playlistId) return pl;
+      if (pl.trackIds.includes(trackId)) return pl;
+      return { ...pl, trackIds: [...pl.trackIds, trackId] };
+    });
+    await saveCustomPlaylists(updated);
+  };
+
+  const removeTrackFromPlaylist = async (playlistId: string, trackId: string) => {
+    if (!user || !playlistId || !trackId) return;
+    const updated = customPlaylistsRef.current.map((pl) => {
+      if (pl.id !== playlistId) return pl;
+      return { ...pl, trackIds: pl.trackIds.filter((id) => id !== trackId) };
+    });
+    await saveCustomPlaylists(updated);
+  };
+
+  const openAddToPlaylistModal = (track: Track) => {
+    setPlaylistModalTrack(track);
+  };
+
   return (
     <AudioContext.Provider value={{ 
       currentTrack, 
       playlist, 
       sharedPlaylist, 
+      customPlaylists,
+      isPlaylistsLoaded,
       isLibraryLoaded,
       isPlaying, 
       setIsPlaying,
@@ -605,6 +743,12 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       addComment, 
       restoreVersion, 
       toggleFavorite, 
+      createPlaylist,
+      updatePlaylist,
+      deletePlaylist,
+      addTrackToPlaylist,
+      removeTrackFromPlaylist,
+      openAddToPlaylistModal,
       finalizeUpload, 
       storageUsed, 
       userPlan, 
@@ -632,6 +776,15 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         initialCoverUrl={editingTrack?.coverUrl}
         file={pendingFile?.file}
         onDetectBpm={detectBpmFromFile}
+      />
+
+      <AddToPlaylistModal
+        track={playlistModalTrack}
+        playlists={customPlaylists}
+        onClose={() => setPlaylistModalTrack(null)}
+        onAddTrack={addTrackToPlaylist}
+        onRemoveTrack={removeTrackFromPlaylist}
+        onCreatePlaylist={createPlaylist}
       />
     </AudioContext.Provider>
   );

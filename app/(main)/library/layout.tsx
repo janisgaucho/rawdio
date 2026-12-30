@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Mic2, KeyboardMusic, Sliders, Music, Filter, PenTool, AudioLines } from "lucide-react";
+import { Mic2, KeyboardMusic, Sliders, Music, Filter, PenTool, AudioLines, ListMusic } from "lucide-react";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger, DrawerClose } from "@/components/ui/drawer";
 
 export default function LibraryLayout({
@@ -75,6 +75,11 @@ export default function LibraryLayout({
         </div>
         <div className={`w-5 h-5 rounded-full border-2 ${currentView === 'engineers' ? 'border-white' : 'border-zinc-600 group-hover:border-zinc-400'} flex items-center justify-center transition-colors`}><div className={`w-2 h-2 rounded-full ${currentView === 'engineers' ? 'bg-white' : ''} transition-colors`}></div></div>
       </Link>
+      <Link href="/playlists" className={getDrawerLinkClass("playlists")} onClick={() => setIsDrawerOpen(false)}>
+        <div className="flex items-center gap-3">
+          <ListMusic size={18} /><span>Playlists</span>
+        </div>
+      </Link>
     </nav>
   );
 
@@ -102,12 +107,15 @@ export default function LibraryLayout({
             <Link href="/library?view=engineers" className={getLinkClass("engineers")}>
               <Sliders size={16} /><span>Ingénieurs son</span>
             </Link>
+            <Link href="/playlists" className={getLinkClass("playlists")}>
+              <ListMusic size={16} /><span>Playlists</span>
+            </Link>
           </nav>
         </div>
       </div>
 
       {/* Contenu principal en grille en dessous */}
-      <main className="flex-1 md:overflow-y-auto px-4 md:px-8 pb-32">
+      <main className="flex-1 md:overflow-y-auto px-4 md:px-8 pt-4 md:pt-0 pb-32">
         {/* Bouton de filtre pour Mobile (Flottant) */}
         <div className="md:hidden fixed bottom-[100px] left-1/2 -translate-x-1/2 z-40">
           <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>

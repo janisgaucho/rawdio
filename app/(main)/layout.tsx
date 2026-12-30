@@ -30,7 +30,7 @@ export default function MainAppLayout({
         <Sidebar />
         <main className="flex-1 bg-black relative overflow-hidden w-full flex flex-col">
           <div className="flex-1 overflow-y-auto pt-20 md:pt-0">
-            <div className={`max-w-7xl mx-auto w-full min-h-full flex flex-col ${isPlayerHidden ? 'pb-8' : 'pb-48 md:pb-40'}`}>
+            <div className={`max-w-7xl mx-auto w-full min-h-full flex flex-col ${isPlayerHidden ? 'pb-8' : 'pb-28 md:pb-32'}`}>
               {children}
             </div>
           </div>

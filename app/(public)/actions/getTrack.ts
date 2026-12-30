@@ -1,7 +1,7 @@
 "use server";
 
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import fs from 'fs';
 import path from 'path';
 import { Track } from '@/components/audio/AudioContext';
@@ -39,5 +39,31 @@ export async function getPublicTrack(id: string): Promise<Track | null> {
   } catch (error) {
     console.error("Erreur lors de la récupération du morceau public via Admin:", error);
     return null;
+  }
+}
+
+export async function incrementTrackPlays(trackId: string): Promise<void> {
+  if (!trackId) return;
+  try {
+    getFirebaseAdmin();
+    const db = getFirestore();
+    await db.collection('tracks').doc(trackId).update({
+      plays: FieldValue.increment(1),
+    });
+  } catch (error) {
+    console.error("Erreur lors de l'incrémentation du compteur de lectures:", error);
+  }
+}
+
+export async function incrementFanlinkViews(slug: string): Promise<void> {
+  if (!slug) return;
+  try {
+    getFirebaseAdmin();
+    const db = getFirestore();
+    await db.collection('fanlinks').doc(slug).update({
+      views: FieldValue.increment(1),
+    });
+  } catch (error) {
+    console.error("Erreur lors de l'incrémentation des vues du fanlink:", error);
   }
 }

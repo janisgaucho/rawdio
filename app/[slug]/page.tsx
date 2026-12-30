@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useParams } from "next/navigation";
-import { doc, onSnapshot, updateDoc, increment } from "firebase/firestore";
+import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { trackFanlinkView, trackFanlinkClick } from "@/app/(public)/actions/fanlinkStats";
 import { Music, AlertCircle, ExternalLink, PauseCircle, ArrowRight } from "lucide-react";
+import { SiYoutube, SiSoundcloud, SiTidal, SiAudiomack, SiBandcamp } from "react-icons/si";
 
 interface FanlinkData {
   title: string;
@@ -14,6 +16,12 @@ interface FanlinkData {
     spotify?: string;
     apple?: string;
     deezer?: string;
+    youtube?: string;
+    soundcloud?: string;
+    tidal?: string;
+    amazonMusic?: string;
+    audiomack?: string;
+    bandcamp?: string;
   };
 }
 
@@ -22,19 +30,33 @@ export default function PublicFanlinkPage() {
   const [data, setData] = useState<FanlinkData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const countedSlugRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!slug) return;
 
-    const docRef = doc(db, "fanlinks", slug as string);
+    const slugStr = slug as string;
+    const docRef = doc(db, "fanlinks", slugStr);
 
     // onSnapshot permet d'avoir la donnée en temps réel et d'outrepasser le cache Next.js
     const unsubscribe = onSnapshot(
       docRef,
       (docSnap) => {
         if (docSnap.exists()) {
-          setData(docSnap.data() as FanlinkData);
+          const fanlinkData = docSnap.data() as FanlinkData;
+          setData(fanlinkData);
           setError(false);
+
+          const isLive = !fanlinkData.status || fanlinkData.status === 'live' || fanlinkData.status === 'En ligne';
+          if (isLive && countedSlugRef.current !== slugStr) {
+            countedSlugRef.current = slugStr;
+            const utmSource =
+              typeof window !== "undefined"
+                ? new URLSearchParams(window.location.search).get("utm_source")
+                : null;
+            const clientReferrer = typeof document !== "undefined" ? document.referrer : null;
+            trackFanlinkView(slugStr, clientReferrer, utmSource);
+          }
         } else {
           setError(true);
         }
@@ -141,6 +163,48 @@ export default function PublicFanlinkPage() {
         </svg>
       ),
     },
+    {
+      id: "youtube",
+      name: "YouTube",
+      url: data.links?.youtube,
+      color: "hover:bg-[#FF0000]/10 hover:border-[#FF0000]/30",
+      icon: <SiYoutube className="w-6 h-6 text-[#FF0000]" />,
+    },
+    {
+      id: "soundcloud",
+      name: "SoundCloud",
+      url: data.links?.soundcloud,
+      color: "hover:bg-[#FF5500]/10 hover:border-[#FF5500]/30",
+      icon: <SiSoundcloud className="w-6 h-6 text-[#FF5500]" />,
+    },
+    {
+      id: "tidal",
+      name: "Tidal",
+      url: data.links?.tidal,
+      color: "hover:bg-white/10 hover:border-white/30",
+      icon: <SiTidal className="w-6 h-6 text-white" />,
+    },
+    {
+      id: "amazonMusic",
+      name: "Amazon Music",
+      url: data.links?.amazonMusic,
+      color: "hover:bg-[#00A8E1]/10 hover:border-[#00A8E1]/30",
+      icon: <Music className="w-6 h-6 text-[#00A8E1]" />,
+    },
+    {
+      id: "audiomack",
+      name: "Audiomack",
+      url: data.links?.audiomack,
+      color: "hover:bg-[#FFA200]/10 hover:border-[#FFA200]/30",
+      icon: <SiAudiomack className="w-6 h-6 text-[#FFA200]" />,
+    },
+    {
+      id: "bandcamp",
+      name: "Bandcamp",
+      url: data.links?.bandcamp,
+      color: "hover:bg-[#1DA0C3]/10 hover:border-[#1DA0C3]/30",
+      icon: <SiBandcamp className="w-6 h-6 text-[#1DA0C3]" />,
+    },
   ];
 
   // On filtre pour ne garder que les plateformes dont l'utilisateur a rentré l'URL
@@ -193,6 +257,9 @@ export default function PublicFanlinkPage() {
                 href={platform.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => {
+                  if (slug) trackFanlinkClick(slug as string, platform.id);
+                }}
                 className={`w-full bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-4 flex items-center justify-between transition-all duration-300 group ${platform.color} active:scale-[0.99]`}
               >
                 <div className="flex items-center gap-4">

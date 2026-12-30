@@ -126,15 +126,15 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Carte 3: Covers Assistées par IA */}
+        {/* Carte 3: Analyse audio automatique */}
         <div className="p-8 rounded-2xl bg-zinc-900/30 border border-zinc-900 flex flex-col justify-between min-h-60 hover:border-zinc-800 transition-colors">
           <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-white">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-white mb-2">Intégration IA</h3>
+            <h3 className="text-xl font-bold text-white mb-2">Analyse audio automatique</h3>
             <p className="text-zinc-400 text-sm leading-relaxed">
-              Générez des cover uniques, trouvez le BPM ou la gamme de votre morceau grâce à nos outils IA.
+              Détectez automatiquement le BPM, la durée et la tonalité de vos morceaux dès l&apos;import.
             </p>
           </div>
         </div>

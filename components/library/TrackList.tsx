@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Play, Pause, Music2, Heart, ChevronLeft, ChevronRight } from "lucide-react";
+import { Play, Pause, Music2, Heart, ChevronLeft, ChevronRight, ListPlus } from "lucide-react";
 import { useAudio } from "@/components/audio/AudioContext";
 
 interface TrackListProps {
@@ -14,7 +14,7 @@ interface TrackListProps {
 }
 
 export default function TrackList({ tracks, sortBy, sortOrder, onSort, title }: TrackListProps) {
-  const { playlist: allTracks, playTrack, toggleFavorite, currentTrack, isPlaying } = useAudio();
+  const { playlist: allTracks, playTrack, toggleFavorite, openAddToPlaylistModal, currentTrack, isPlaying } = useAudio();
   const playlist = tracks || allTracks;
   const scrollRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -99,10 +99,23 @@ export default function TrackList({ tracks, sortBy, sortOrder, onSort, title }: 
                   </div>
                 )}
 
-                {/* Section en haut dans la pochette au hover (pour l'instant, uniquement l'icône favoris à droite) */}
-                <div className={`absolute top-3 inset-x-3 z-30 flex items-center justify-end pointer-events-none transition-opacity duration-300 ${
+                {/* Actions en haut dans la pochette au hover (playlist + favoris) */}
+                <div className={`absolute top-3 inset-x-3 z-30 flex items-center justify-end gap-2 pointer-events-none transition-opacity duration-300 ${
                   track.isFavorite ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                 }`}>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openAddToPlaylistModal(track);
+                    }}
+                    className={`size-9 bg-black/60 hover:bg-black/80 text-zinc-300 hover:text-white rounded-full flex items-center justify-center border border-white/10 backdrop-blur-md transition-all shadow-lg cursor-pointer pointer-events-auto hover:scale-105 active:scale-95 ${
+                      track.isFavorite ? "opacity-0 group-hover:opacity-100" : ""
+                    }`}
+                    title="Ajouter à une playlist"
+                  >
+                    <ListPlus size={16} />
+                  </button>
                   <button
                     type="button"
                     onClick={(e) => {

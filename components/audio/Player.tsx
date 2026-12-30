@@ -4,11 +4,14 @@ import { useEffect, useRef, useState, useCallback, ReactNode } from "react";
 import WaveSurfer from "wavesurfer.js";
 import { Play, Pause, Volume2, VolumeX, SkipBack, SkipForward, Repeat, Shuffle, AlertCircle, Music } from "lucide-react";
 import { useAudio } from "./AudioContext";
+import { incrementTrackPlays } from "@/app/(public)/actions/getTrack";
 import Link from "next/link";
 
 export default function Player({ minimal = false }: { minimal?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wavesurfer = useRef<WaveSurfer | null>(null);
+  const currentTrackIdRef = useRef<string | null>(null);
+  const hasCountedPlayRef = useRef<boolean>(false);
   const [volume, setVolume] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
   const [isLoop, setIsLoop] = useState(false);
@@ -46,7 +49,13 @@ export default function Player({ minimal = false }: { minimal?: boolean }) {
 
     ws.setVolume(volume);
 
-    ws.on("play", () => setIsPlaying(true));
+    ws.on("play", () => {
+      setIsPlaying(true);
+      if (currentTrackIdRef.current && !hasCountedPlayRef.current) {
+        hasCountedPlayRef.current = true;
+        incrementTrackPlays(currentTrackIdRef.current);
+      }
+    });
     ws.on("pause", () => setIsPlaying(false));
     ws.on("timeupdate", (time) => setCurrentTime(formatTime(time)));
     ws.on("ready", () => setDuration(formatTime(ws.getDuration())));
@@ -56,6 +65,9 @@ export default function Player({ minimal = false }: { minimal?: boolean }) {
 
   // Chargement de la piste quand elle change
   useEffect(() => {
+    currentTrackIdRef.current = currentTrack?.id ?? null;
+    hasCountedPlayRef.current = false;
+
     if (currentTrack && wavesurfer.current) {
       setError(null);
       wavesurfer.current.stop();
@@ -132,6 +144,7 @@ export default function Player({ minimal = false }: { minimal?: boolean }) {
     if (!wavesurfer.current) return;
 
     const onFinish = () => {
+      hasCountedPlayRef.current = false;
       if (isLoop) {
         wavesurfer.current?.seekTo(0);
         wavesurfer.current?.play();
@@ -186,8 +199,8 @@ export default function Player({ minimal = false }: { minimal?: boolean }) {
   return (
     <div className="w-full h-full flex flex-row items-center justify-between px-2 py-2 md:py-0 md:px-6 md:gap-4">
 
-      {/* --- WAVEFORM (Visible partout : En haut sur mobile, au milieu sur desktop) --- */}
-      <div className={`relative flex flex-col md:flex-row items-center justify-center w-full flex-1 order-2 md:order-2 px-6 md:px-0 h-auto md:h-12 mt-1 mb-1 md:mt-0 md:mb-0 md:gap-4 min-w-0`}>
+      {/* --- WAVEFORM (Visible partout : Au milieu sur mobile et desktop) --- */}
+      <div className={`relative flex flex-col md:flex-row items-center justify-center w-full flex-1 order-2 md:order-2 px-3 md:px-0 h-auto md:h-12 mt-1 mb-1 md:mt-0 md:mb-0 md:gap-4 min-w-0`}>
         <div className="relative flex-1 w-full flex items-center overflow-hidden">
           {!currentTrack && (
             <div className="absolute inset-y-0 left-0 right-0 flex items-center gap-[3px] overflow-hidden pointer-events-none opacity-40 px-4 md:px-0">
@@ -223,11 +236,11 @@ export default function Player({ minimal = false }: { minimal?: boolean }) {
         </div>
       </div>
 
-      {/* --- BLOC MOBILE --- */}
-      <div className="flex items-center md:hidden order-1 px-1 gap-2 shrink-0 max-w-[45%]">
-        {!minimal && (
+      {/* --- BLOC INFOS MOBILE (À gauche de la wave) --- */}
+      {!minimal && (
+        <div className="flex items-center md:hidden order-1 pl-1 gap-2 shrink-0 max-w-[40%]">
           <div className="flex items-center gap-2 overflow-hidden flex-1">
-            <div className="w-10 h-10 rounded-md bg-zinc-800 flex-shrink-0 flex items-center justify-center overflow-hidden">
+            <div className="w-10 h-10 rounded-md bg-zinc-800 shrink-0 flex items-center justify-center overflow-hidden">
               {currentTrack?.coverUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={currentTrack.coverUrl} alt={currentTrack.title} className="w-full h-full object-cover" />
@@ -252,11 +265,15 @@ export default function Player({ minimal = false }: { minimal?: boolean }) {
               </div>
             </div>
           </div>
-        )}
+        </div>
+      )}
+
+      {/* --- BOUTON PLAY MOBILE (À droite de la wave) --- */}
+      <div className="flex items-center md:hidden order-3 pr-1 shrink-0">
         <button
           onClick={togglePlay}
           disabled={!currentTrack}
-          className={`w-10 h-10 flex items-center justify-center shrink-0 rounded-full transition ${currentTrack ? 'bg-white text-black hover:scale-105' : 'bg-[#222] text-gray-500 cursor-not-allowed'}`}
+          className={`w-10 h-10 flex items-center justify-center shrink-0 rounded-full transition cursor-pointer ${currentTrack ? 'bg-white text-black hover:scale-105' : 'bg-[#222] text-gray-500 cursor-not-allowed'}`}
         >
           {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" className="ml-1" />}
         </button>

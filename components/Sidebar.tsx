@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from 'next/navigation';
-import { Menu, Home, Library, Users, UploadCloud, Link2, MoreVertical, User, CreditCard, HardDrive, Mail, LogOut, ChevronsUpDown, Bug, PanelLeftClose, PanelLeftOpen, MicVocal, KeyboardMusic, SlidersVertical, SquarePen } from 'lucide-react';
+import { Menu, Home, Library, ListMusic, Users, UploadCloud, Link2, MoreVertical, User, CreditCard, HardDrive, Mail, LogOut, ChevronsUpDown, Bug, PanelLeftClose, PanelLeftOpen, MicVocal, KeyboardMusic, SlidersVertical, SquarePen } from 'lucide-react';
 import { useAuth } from "@/components/auth/AuthContext";
 import { Sheet, SheetContent, SheetTitle, SheetClose } from "@/components/ui/sheet";
 
@@ -18,7 +18,7 @@ export default function Sidebar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const getLinkClass = (path: string, mobile: boolean = false) => {
-    const isActive = pathname === path;
+    const isActive = pathname === path || (path !== "/dashboard" && pathname.startsWith(`${path}/`));
     if (mobile) {
       const baseClass = "flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer transition-all font-medium text-sm";
       return isActive
@@ -36,6 +36,7 @@ export default function Sidebar() {
     { path: "/dashboard", label: "Accueil", icon: Home },
     { path: "/upload", label: "Uploader un son", icon: UploadCloud },
     { path: "/library", label: "Bibliothèque", icon: Library },
+    { path: "/playlists", label: "Playlists", icon: ListMusic },
     { path: "/fanlink", label: "Fan Link", icon: Link2, badge: "Nouveau" }
   ];
 
@@ -120,7 +121,7 @@ export default function Sidebar() {
 
       <div className={`transition-all duration-300 ease-in-out overflow-hidden ${isCollapsed ? 'opacity-0 max-h-0 pointer-events-none pb-0 pt-0' : 'opacity-100 max-h-12 pb-4 pt-2'}`}>
         <div className="text-xs text-zinc-700 font-mono text-center whitespace-nowrap">
-          v1.1.1 | <Link href="/legal" onClick={handleLinkClick} className="hover:text-zinc-300 transition-colors">Mentions légales</Link>
+          v1.2 | <Link href="/legal" onClick={handleLinkClick} className="hover:text-zinc-300 transition-colors">Mentions légales</Link>
         </div>
       </div>
     </>

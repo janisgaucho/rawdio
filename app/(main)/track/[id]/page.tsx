@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAudio, Track, TrackVersion } from "@/components/audio/AudioContext";
-import { Play, Pause, Calendar, Music, Disc, Mic2, Sliders, Activity, Edit2, Edit3, Trash2, History, Upload, Loader2, MessageSquare, Send, Check, X, AlignLeft, Clock, User, UsersRound, Wand2, ChevronDown, FileAudio, HardDrive, Sparkles, Globe, Copy } from "lucide-react";
+import { Play, Pause, Calendar, Music, Disc, Mic2, Sliders, Activity, Edit2, Edit3, Trash2, History, Upload, Loader2, MessageSquare, Send, Check, X, AlignLeft, Clock, User, UsersRound, Wand2, ChevronDown, FileAudio, HardDrive, Sparkles, Globe, Copy, ListPlus } from "lucide-react";
 import { doc, onSnapshot, updateDoc, collection, query, where, getDocs, limit, getDoc, setDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { getAuth, onAuthStateChanged, User as FirebaseUser } from "firebase/auth";
 import { db } from "@/lib/firebase";
@@ -12,7 +12,7 @@ import { detectBpmFromFile } from "@/lib/audioAnalysis";
 export default function TrackPage() {
     const { id } = useParams();
     const router = useRouter();
-    const { playTrack, currentTrack, isPlaying, deleteTrack, editTrack, uploadVersion, isUploading, restoreVersion } = useAudio();
+    const { playTrack, currentTrack, isPlaying, deleteTrack, editTrack, uploadVersion, isUploading, restoreVersion, openAddToPlaylistModal } = useAudio();
     const [track, setTrack] = useState<Track | null>(null);
     const [loading, setLoading] = useState(true);
     const [expandedVersionId, setExpandedVersionId] = useState<string | null>(null);
@@ -438,7 +438,7 @@ export default function TrackPage() {
     };
 
     return (
-        <div className="w-full p-8 pb-40 text-white max-w-7xl mx-auto space-y-12">
+        <div className="w-full p-8 text-white max-w-7xl mx-auto space-y-12">
             {/* Section En-tête : Cover à gauche, Titre/Artiste et Boutons à droite */}
             <div className="flex flex-col md:flex-row items-center md:items-end gap-8 bg-[#111] border border-white/5 p-8 rounded-3xl relative shadow-2xl">
                 {/* Arrière-plan subtil avec dégradé et cover floutée si disponible */}
@@ -483,28 +483,41 @@ export default function TrackPage() {
                         <p className="text-2xl md:text-3xl text-white/70 font-light truncate w-full">
                             {track.interprete || "Artiste inconnu"}
                         </p>
+                        <div className="flex items-center justify-center md:justify-start gap-2 text-sm text-white/50 font-medium pt-1">
+                            <Play size={14} fill="currentColor" className="text-white/40" />
+                            <span>
+                                {(track.plays ?? 0).toLocaleString("fr-FR")} {(track.plays ?? 0) > 1 ? "écoutes" : "écoute"}
+                            </span>
+                        </div>
                     </div>
 
                     {/* Les trois boutons d'action */}
-                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-4">
+                    <div className="flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center md:justify-start gap-3 pt-4 w-full">
                         <button
                             onClick={() => track && editTrack(track)}
-                            className="px-5 py-2.5 bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl text-sm text-white font-semibold flex items-center gap-2 transition-all hover:border-white/25 shadow-md cursor-pointer"
+                            className="w-full md:w-auto px-5 py-2.5 bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl text-sm text-white font-semibold flex items-center justify-center gap-2 transition-all hover:border-white/25 shadow-md cursor-pointer"
                         >
                             <Edit2 size={16} className="text-zinc-300" />
                             <span>Éditer les informations</span>
                         </button>
                         <button
                             onClick={() => setIsShareModalOpen(true)}
-                            className="px-5 py-2.5 bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl text-sm text-white font-semibold flex items-center gap-2 transition-all hover:border-white/25 shadow-md cursor-pointer"
+                            className="w-full md:w-auto px-5 py-2.5 bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl text-sm text-white font-semibold flex items-center justify-center gap-2 transition-all hover:border-white/25 shadow-md cursor-pointer"
                         >
                             <UsersRound size={16} className="text-zinc-300" />
                             <span>Collaborateurs</span>
                         </button>
-                        <div className="relative inline-block">
+                        <button
+                            onClick={() => track && openAddToPlaylistModal(track)}
+                            className="w-full md:w-auto px-5 py-2.5 bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl text-sm text-white font-semibold flex items-center justify-center gap-2 transition-all hover:border-white/25 shadow-md cursor-pointer"
+                        >
+                            <ListPlus size={16} className="text-zinc-300" />
+                            <span>Playlist</span>
+                        </button>
+                        <div className="relative w-full md:w-auto">
                             <button
                                 onClick={() => setIsPublicShareOpen(!isPublicShareOpen)}
-                                className="px-5 py-2.5 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 rounded-xl text-sm text-blue-400 font-semibold flex items-center gap-2 transition-all hover:border-blue-500/30 shadow-md cursor-pointer"
+                                className="w-full md:w-auto px-5 py-2.5 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 rounded-xl text-sm text-blue-400 font-semibold flex items-center justify-center gap-2 transition-all hover:border-blue-500/30 shadow-md cursor-pointer"
                             >
                                 <Globe size={16} />
                                 <span>Partage public</span>
@@ -635,26 +648,9 @@ export default function TrackPage() {
 
                     {/* Historique des Versions */}
                     <div className="bg-[#111] border border-white/5 rounded-3xl p-8 space-y-6">
-                        <div className="flex justify-between items-center">
-                            <h3 className="text-lg font-medium text-white/80 flex items-center gap-2">
-                                <History size={20} /> Historique des versions
-                            </h3>
-                            <button
-                                onClick={() => !isUploading && fileInputRef.current?.click()}
-                                disabled={isUploading}
-                                className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-white px-4 py-2 rounded-full text-xs font-bold transition-colors disabled:opacity-50"
-                            >
-                                {isUploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-                                {isUploading ? "Envoi..." : "Ajouter une version"}
-                            </button>
-                            <input
-                                type="file"
-                                ref={fileInputRef}
-                                className="hidden"
-                                accept="audio/*"
-                                onChange={handleVersionUpload}
-                            />
-                        </div>
+                        <h3 className="text-lg font-medium text-white/80 flex items-center gap-2">
+                            <History size={20} /> Historique des versions
+                        </h3>
 
                         <div className="space-y-2">
                             {track.versions && track.versions.length > 0 ? (
@@ -880,6 +876,24 @@ export default function TrackPage() {
                             ) : (
                                 <div className="text-white/30 text-sm italic">Aucune version archivée.</div>
                             )}
+                        </div>
+
+                        <div className="flex justify-center pt-2">
+                            <button
+                                onClick={() => !isUploading && fileInputRef.current?.click()}
+                                disabled={isUploading}
+                                className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-white px-5 py-2.5 rounded-full text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
+                            >
+                                {isUploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                                {isUploading ? "Envoi..." : "Ajouter une version"}
+                            </button>
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                className="hidden"
+                                accept="audio/*"
+                                onChange={handleVersionUpload}
+                            />
                         </div>
                     </div>
 

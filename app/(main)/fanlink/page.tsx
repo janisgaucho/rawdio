@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Plus, Link as LinkIcon, MoreVertical, BarChart2, ListMusic, ExternalLink, Trash2, Edit2, CheckCircle2, PauseCircle, Copy, Check } from 'lucide-react';
 import CreateFanLinkModal from '@/components/fanlink/CreateFanLinkModal';
+import FanLinkStatsModal from '@/components/fanlink/FanLinkStatsModal';
 import { useAuth } from '@/components/auth/AuthContext';
 import { db, auth } from '@/lib/firebase';
 import { collection, query, where, onSnapshot, doc, updateDoc, deleteDoc } from 'firebase/firestore';
@@ -14,7 +15,14 @@ type FanLink = {
   title: string;
   slug: string;
   url: string;
+  coverUrl?: string;
+  links?: Record<string, string>;
   views: number;
+  totalClicks?: number;
+  clicksByPlatform?: Record<string, number>;
+  referrers?: Record<string, number>;
+  countries?: Record<string, number>;
+  cities?: Record<string, number>;
 };
 
 const StatusBadge = ({ status }: { status: string }) => {
@@ -37,6 +45,7 @@ const StatusBadge = ({ status }: { status: string }) => {
 export default function FanLinkPage() {
   const [fanLinks, setFanLinks] = useState<FanLink[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [statsLinkId, setStatsLinkId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [copiedUrlId, setCopiedUrlId] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -171,6 +180,13 @@ export default function FanLinkPage() {
                     /* PASSAGE EN z-50 au lieu de z-10 */
                     <div ref={menuRef} className="absolute top-full right-0 mt-2 w-48 bg-[#181818] border border-[#2a2a2a] rounded-lg shadow-lg z-50 py-1.5 animate-in fade-in-0 zoom-in-95">
                       <button
+                        onClick={() => { setStatsLinkId(link.id); setOpenMenuId(null); }}
+                        className="flex items-center gap-2 w-full text-left px-3 py-1.5 text-sm text-zinc-300 hover:bg-white/5 cursor-pointer"
+                      >
+                        <BarChart2 size={14} />
+                        Statistiques
+                      </button>
+                      <button
                         onClick={() => { handleCopy(`https://${link.url || `rawdio.fr/${link.slug}`}`, link.id); setOpenMenuId(null); }}
                         className="md:hidden flex items-center gap-2 w-full text-left px-3 py-1.5 text-sm text-zinc-300 hover:bg-white/5 cursor-pointer"
                       >
@@ -230,6 +246,11 @@ export default function FanLinkPage() {
       <CreateFanLinkModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+      />
+
+      <FanLinkStatsModal
+        fanLink={fanLinks.find((l) => l.id === statsLinkId) || null}
+        onClose={() => setStatsLinkId(null)}
       />
     </div>
   );
